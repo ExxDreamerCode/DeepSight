@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from deepsight import __version__
 from deepsight.self_check import build_report, summarize, write_report
+from deepsight.engine_registry import get_data_path
 
 
 def self_check_target(argv):
@@ -60,6 +61,12 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName("DeepSight")
     app.setApplicationVersion(__version__)
+
+    from PyQt6.QtGui import QIcon
+
+    icon_path = get_data_path("images/logo/logo_outline.PNG")
+    if os.path.isfile(icon_path):
+        app.setWindowIcon(QIcon(icon_path))
 
     app.setStyle("Fusion")
     configure_dark_palette(app)

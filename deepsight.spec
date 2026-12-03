@@ -125,12 +125,20 @@ if os.path.isdir(sounds_dir):
         if os.path.isfile(fpath):
             sound_files.append((fpath, "sounds"))
 
+logo_files = []
+logo_dir = resolve_dir(ROOT_DIR, "images/logo")
+if os.path.isdir(logo_dir):
+    for fname in os.listdir(logo_dir):
+        fpath = os.path.join(logo_dir, fname)
+        if os.path.isfile(fpath):
+            logo_files.append((fpath, "images/logo"))
+
 engine_files_to_add = []
 for prefix in ("ember", "stockfish"):
     for fname in engine_files(prefix):
         engine_files_to_add.append((os.path.join(engines_dir, fname), "engines"))
 
-all_datas = piece_files + move_icon_files + book_files + sound_files + engine_files_to_add
+all_datas = piece_files + move_icon_files + book_files + sound_files + logo_files + engine_files_to_add
 
 # Stockfish is GPL-3.0, so its license text and the notices have to travel with the build and not
 # only live in the repository. A missing notice fails the build on purpose - a build without them

@@ -1,5 +1,9 @@
 # DeepSight — Chess Analyzer
 
+<div align="center">
+<img alt="Лого DeepSight" src="../images/logo/logo_outline.PNG" width="260">
+</div>
+
 **DeepSight** — это десктопное приложение для глубокого анализа шахматных партий с графическим интерфейсом. Позволяет загружать партии в формате PGN, задавать произвольные позиции через FEN, подключать UCI-совместимые шахматные движки и получать детальную оценку каждого хода.
 
 English version: [../README.md](../README.md).

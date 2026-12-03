@@ -1,5 +1,9 @@
 # DeepSight — Chess Analyzer
 
+<div align="center">
+<img alt="DeepSight logo" src="images/logo/logo_outline.PNG" width="260">
+</div>
+
 **DeepSight** is a desktop application for deep analysis of chess games, with a graphical interface. It loads games in PGN format, accepts any position as FEN, connects to UCI-compatible chess engines and returns a detailed score for every move.
 
 Russian version: [docs/README.ru.md](docs/README.ru.md).

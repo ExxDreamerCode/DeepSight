@@ -1,11 +1,13 @@
 from typing import Optional
 
+import os
+
 from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
                              QStatusBar, QLabel, QProgressBar,
                              QMessageBox, QMenuBar, QMenu, QFileDialog,
                              QDialog, QTextEdit, QPushButton)
 from PyQt6.QtCore import Qt, QTimer, QMutex, QMutexLocker
-from PyQt6.QtGui import QAction, QKeyEvent
+from PyQt6.QtGui import QAction, QKeyEvent, QIcon
 
 import chess
 
@@ -16,6 +18,7 @@ from .move_list_panel import MoveListPanel
 from .input_panel import InputPanel
 from .analysis_engine import AnalysisEngine
 from .engine_manager import EngineProtocol
+from .engine_registry import get_data_path
 from .move_classifier import MoveClassifier, BookChecker
 from .quick_evaluator import QuickEvaluator
 from .sound_manager import SoundManager
@@ -46,6 +49,10 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("DeepSight - Chess Analyzer")
         self.setMinimumSize(1100, 700)
+
+        icon_path = get_data_path("images/logo/logo_outline.PNG")
+        if os.path.isfile(icon_path):
+            self.setWindowIcon(QIcon(icon_path))
 
         self.game_state = GameState()
         self.book_checker = BookChecker("books")
