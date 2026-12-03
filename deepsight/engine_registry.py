@@ -1,32 +1,34 @@
 from __future__ import annotations
 
-import os
-import sys
-import shutil
-import tempfile
 import atexit
-from typing import Optional, Dict, Tuple
+import os
+import shutil
+import sys
+import tempfile
 from pathlib import Path
+
 from .engine_manager import EngineProtocol
 
 # Versions of the engines the builds ship. Bumping one means bumping the pins in
 # Engines/download-engines.bat and flake.nix, the file names in both READMEs and
 # THIRD_PARTY_NOTICES.md.
-BUILTIN_ENGINE_VERSIONS: Dict[str, str] = {
+BUILTIN_ENGINE_VERSIONS: dict[str, str] = {
     "ember": "1.3.1",
     "stockfish": "18",
 }
 
+
 def _with_version(path: str, version: str) -> str:
     stem, dot, ext = path.partition(".")
     return f"{stem}-{version}{dot}{ext}"
+
 
 _EMBER_FILES = ("engines/ember.exe", "engines/Ember.exe", "engines/ember")
 
 # The engines are installed under the version they were built from, so Engines/ shows which one is
 # there - but the bare names still come first in the fallback list, so an engine dropped into the
 # folder by hand keeps resolving.
-BUILTIN_ENGINES: Dict[str, Tuple[str, ...]] = {
+BUILTIN_ENGINES: dict[str, tuple[str, ...]] = {
     "Ember": tuple(
         [_with_version(name, BUILTIN_ENGINE_VERSIONS["ember"]) for name in _EMBER_FILES]
         + list(_EMBER_FILES)
@@ -38,8 +40,9 @@ BUILTIN_ENGINES: Dict[str, Tuple[str, ...]] = {
     ),
 }
 
-_temp_dir: Optional[str] = None
-_extracted: Dict[str, str] = {}
+_temp_dir: str | None = None
+_extracted: dict[str, str] = {}
+
 
 def _cleanup():
     global _temp_dir
@@ -51,9 +54,11 @@ def _cleanup():
     _temp_dir = None
     _extracted.clear()
 
+
 atexit.register(_cleanup)
 
-def _resolve_relative_case_insensitive(base: Path, relative_path: str) -> Optional[Path]:
+
+def _resolve_relative_case_insensitive(base: Path, relative_path: str) -> Path | None:
     current = base
     for part in relative_path.replace("\\", "/").split("/"):
         if not part or part in (".", ".."):
@@ -85,7 +90,7 @@ def get_data_path(relative_path: str) -> str:
     if env_base:
         candidates.append(Path(env_base))
 
-    if getattr(sys, 'frozen', False):
+    if getattr(sys, "frozen", False):
         candidates.append(Path(sys._MEIPASS))
         candidates.append(Path(sys.executable).resolve().parent)
     else:
@@ -102,14 +107,16 @@ def get_data_path(relative_path: str) -> str:
 
     return str(candidates[0] / relative_path)
 
-def _resolve_existing_data_path(relative_paths: Tuple[str, ...]) -> Optional[str]:
+
+def _resolve_existing_data_path(relative_paths: tuple[str, ...]) -> str | None:
     for rel_path in relative_paths:
         path = get_data_path(rel_path)
         if os.path.isfile(path):
             return path
     return None
 
-def extract_builtin_engine(name: str) -> Optional[str]:
+
+def extract_builtin_engine(name: str) -> str | None:
     global _temp_dir
 
     if name in _extracted:
@@ -139,11 +146,12 @@ def extract_builtin_engine(name: str) -> Optional[str]:
         print(f"Failed to extract engine {name}: {e}")
         return None
 
-def get_builtin_engine_path(name: str) -> Optional[str]:
+
+def get_builtin_engine_path(name: str) -> str | None:
     return extract_builtin_engine(name)
 
-def get_engine_path(engine_type: str,
-                    custom_path: Optional[str] = None) -> Optional[str]:
+
+def get_engine_path(engine_type: str, custom_path: str | None = None) -> str | None:
     engine_type = engine_type.lower()
 
     if engine_type == "ember":
@@ -157,13 +165,17 @@ def get_engine_path(engine_type: str,
     else:
         return None
 
-def get_engine_protocol(engine_type: str,
-                        external_protocol: EngineProtocol = EngineProtocol.UCI) -> EngineProtocol:
+
+def get_engine_protocol(
+    engine_type: str, external_protocol: EngineProtocol = EngineProtocol.UCI
+) -> EngineProtocol:
     return EngineProtocol.UCI
+
 
 def list_engine_types() -> list:
     engines = ["ember", "stockfish", "external"]
     return engines
+
 
 def get_engine_short_name(engine_type: str) -> str:
     engine_type = engine_type.lower()
@@ -175,6 +187,7 @@ def get_engine_short_name(engine_type: str) -> str:
     name = names.get(engine_type, engine_type)
     version = BUILTIN_ENGINE_VERSIONS.get(engine_type)
     return f"{name} {version}" if version else name
+
 
 def get_engine_display_name(engine_type: str) -> str:
     engine_type = engine_type.lower()

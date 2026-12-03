@@ -1,19 +1,23 @@
 from __future__ import annotations
+
 import threading
 import time
-import chess
-from typing import Optional, Callable, List, Dict, Any
 from enum import Enum
+
+import chess
 from PyQt6.QtCore import QObject, pyqtSignal
-from .engine_manager import EngineManager, EngineProtocol
-from .models.game_state import GameState, MoveEval, AnalyzedMove
+
 from .classification_types import AlternativeLine
+from .engine_manager import EngineManager, EngineProtocol
 from .expected_points import Score
+from .models.game_state import AnalyzedMove, GameState, MoveEval
 from .move_classifier import MoveClassifier
+
 
 class AnalysisMode(Enum):
     FIXED = "fixed"
     LIVE = "live"
+
 
 class AnalysisEngine(QObject):
     progress_changed = pyqtSignal(int, int)
@@ -23,10 +27,14 @@ class AnalysisEngine(QObject):
     analysis_error = pyqtSignal(str)
     engine_output = pyqtSignal(str)
 
-    def __init__(self, game_state: GameState, engine_path: str,
-                 protocol: EngineProtocol = EngineProtocol.UCI,
-                 classifier: Optional[MoveClassifier] = None,
-                 use_nnue: bool = True):
+    def __init__(
+        self,
+        game_state: GameState,
+        engine_path: str,
+        protocol: EngineProtocol = EngineProtocol.UCI,
+        classifier: MoveClassifier | None = None,
+        use_nnue: bool = True,
+    ):
         super().__init__()
         self.game_state = game_state
         self.engine = EngineManager(engine_path, protocol)
@@ -34,7 +42,7 @@ class AnalysisEngine(QObject):
         self.classifier = classifier or MoveClassifier()
 
         self.time_per_move: int = 1000
-        self.depth: Optional[int] = None
+        self.depth: int | None = None
         self.multipv: int = 3
         self._use_nnue = use_nnue
 
@@ -42,11 +50,11 @@ class AnalysisEngine(QObject):
 
         self._running = False
         self._paused = False
-        self._thread: Optional[threading.Thread] = None
+        self._thread: threading.Thread | None = None
         self._stop_event = threading.Event()
-        self._live_eval: Optional[MoveEval] = None
-        self._live_best_move: Optional[chess.Move] = None
-        self._live_fen: Optional[str] = None
+        self._live_eval: MoveEval | None = None
+        self._live_best_move: chess.Move | None = None
+        self._live_fen: str | None = None
         self._live_side: chess.Color = chess.WHITE
         self._discard_polls: int = 0
         self.analyzed_move_count: int = 0
@@ -57,7 +65,9 @@ class AnalysisEngine(QObject):
             return
 
         if not self.game_state.moves:
-            self.analysis_error.emit("No moves to analyze. Load a PGN or make moves on the board first.")
+            self.analysis_error.emit(
+                "No moves to analyze. Load a PGN or make moves on the board first."
+            )
             return
 
         self._running = True
@@ -129,10 +139,7 @@ class AnalysisEngine(QObject):
             san = move.uci()
 
         analyzed = AnalyzedMove(
-            move_number=len(self.game_state.moves) + 1,
-            move=move,
-            san=san,
-            player=player
+            move_number=len(self.game_state.moves) + 1, move=move, san=san, player=player
         )
         self.game_state.moves.append(analyzed)
         self.game_state.current_move_index = len(self.game_state.moves) - 1
@@ -153,13 +160,15 @@ class AnalysisEngine(QObject):
         self._discard_polls = 3
 
     def settings_signature(self) -> str:
-        return "|".join((
-            str(getattr(self.engine, "engine_path", "")),
-            f"d={self.depth}",
-            f"t={self.time_per_move}",
-            f"pv={self.multipv}",
-            f"nnue={self._use_nnue}",
-        ))
+        return "|".join(
+            (
+                str(getattr(self.engine, "engine_path", "")),
+                f"d={self.depth}",
+                f"t={self.time_per_move}",
+                f"pv={self.multipv}",
+                f"nnue={self._use_nnue}",
+            )
+        )
 
     def move_signature(self, board_before: chess.Board, move: chess.Move) -> str:
         return f"{board_before.fen()}|{move.uci()}|{self.settings_signature()}"
@@ -198,23 +207,23 @@ class AnalysisEngine(QObject):
         if info is None:
             return (None, None, False)
 
-        if 'pv' not in info and 'score_cp' not in info and 'mate' not in info:
+        if "pv" not in info and "score_cp" not in info and "mate" not in info:
             return (None, None, False)
 
         best_move = None
         pv_moves = []
-        if 'pv' in info:
+        if "pv" in info:
             try:
-                for m_str in info['pv'].split():
+                for m_str in info["pv"].split():
                     pv_moves.append(chess.Move.from_uci(m_str))
                 if pv_moves:
                     best_move = pv_moves[0]
             except:
                 pass
 
-        score_cp = info.get('score_cp')
-        mate = info.get('mate')
-        depth = info.get('depth', 0)
+        score_cp = info.get("score_cp")
+        mate = info.get("mate")
+        depth = info.get("depth", 0)
 
         if not best_move and score_cp is None and mate is None:
             return (None, None, False)
@@ -225,7 +234,7 @@ class AnalysisEngine(QObject):
             mate=mate,
             depth=depth,
             best_line=pv_moves,
-            multipv=info.get('multipv', 1)
+            multipv=info.get("multipv", 1),
         )
 
         return (eval_data, best_move, False)
@@ -254,13 +263,12 @@ class AnalysisEngine(QObject):
 
                 before_movetime = max(100, self.time_per_move // 2)
                 self.engine.start_analysis(
-                    movetime=before_movetime if not self.depth else None,
-                    depth=self.depth
+                    movetime=before_movetime if not self.depth else None, depth=self.depth
                 )
 
-                last_eval: Optional[MoveEval] = None
-                best_move: Optional[chess.Move] = None
-                rank_evals: Dict[int, MoveEval] = {}
+                last_eval: MoveEval | None = None
+                best_move: chess.Move | None = None
+                rank_evals: dict[int, MoveEval] = {}
                 start_time = time.time()
                 timeout = (before_movetime if not self.depth else 10000) / 1000.0 + 1.0
 
@@ -303,7 +311,7 @@ class AnalysisEngine(QObject):
                 time.sleep(0.02)
 
                 last_eval = rank_evals.get(1)
-                alternatives: List[MoveEval] = [
+                alternatives: list[MoveEval] = [
                     rank_evals[rank] for rank in sorted(rank_evals) if rank > 1
                 ]
 
@@ -336,17 +344,17 @@ class AnalysisEngine(QObject):
                             break
                         info = self.engine.parse_uci_info(line)
                         if info:
-                            if info.get('multipv', 1) != 1:
+                            if info.get("multipv", 1) != 1:
                                 continue
-                            score_cp = info.get('score_cp')
-                            mate = info.get('mate')
-                            depth = info.get('depth', 0)
+                            score_cp = info.get("score_cp")
+                            mate = info.get("mate")
+                            depth = info.get("depth", 0)
                             if score_cp is not None or mate is not None:
                                 after_eval = MoveEval(
                                     move=chess.Move.null(),
                                     score_cp=float(score_cp) if score_cp is not None else None,
                                     mate=mate,
-                                    depth=depth
+                                    depth=depth,
                                 )
                     if got_bestmove:
                         break
@@ -376,7 +384,7 @@ class AnalysisEngine(QObject):
                             if ev.move != chess.Move.null()
                         ],
                         prev_player_ep=self._previous_player_expected_points(idx, move_data),
-                        depth=final_depth
+                        depth=final_depth,
                     )
                     move_data.classification = result.label
                     move_data.classification_reason = result.reason
@@ -397,6 +405,7 @@ class AnalysisEngine(QObject):
 
         except Exception as e:
             import traceback
+
             self.analysis_error.emit(f"Analysis error: {e}\n{traceback.format_exc()}")
 
         finally:
@@ -426,7 +435,9 @@ class AnalysisEngine(QObject):
                     if eval_data:
                         self._live_eval = eval_data
                         self._live_best_move = best_move
-                        self.live_updated.emit(eval_data, best_move, self._live_side, self._live_fen)
+                        self.live_updated.emit(
+                            eval_data, best_move, self._live_side, self._live_fen
+                        )
 
                 time.sleep(0.05)
 
@@ -437,15 +448,14 @@ class AnalysisEngine(QObject):
             self.engine.stop()
 
     @property
-    def live_eval(self) -> Optional[MoveEval]:
+    def live_eval(self) -> MoveEval | None:
         return self._live_eval
 
     @property
-    def live_best_move(self) -> Optional[chess.Move]:
+    def live_best_move(self) -> chess.Move | None:
         return self._live_best_move
 
-    def _previous_player_expected_points(self, index: int,
-                                         move_data: AnalyzedMove) -> Optional[float]:
+    def _previous_player_expected_points(self, index: int, move_data: AnalyzedMove) -> float | None:
         if index <= 0:
             return None
 

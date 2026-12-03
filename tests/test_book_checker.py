@@ -17,11 +17,7 @@ def test_polyglot_reader_is_owned_by_the_checker(tmp_path):
 
 
 def test_text_book_hit_and_miss(tmp_path):
-    write(tmp_path / "book.txt",
-          "# a comment\n"
-          "// another comment\n"
-          f"{START}|g1f3\n"
-          "\n")
+    write(tmp_path / "book.txt", f"# a comment\n// another comment\n{START}|g1f3\n\n")
 
     checker = BookChecker(str(tmp_path))
     assert checker.load_books() == 1
@@ -43,10 +39,7 @@ def test_book_is_position_specific(tmp_path):
 
 
 def test_pgn_book_is_loaded(tmp_path):
-    pgn = ("[Event \"Test\"]\n"
-           "[Result \"*\"]\n"
-           "\n"
-           "1. e4 e5 2. Nf3 Nc6 *\n")
+    pgn = '[Event "Test"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *\n'
     write(tmp_path / "book.pgn", pgn)
 
     checker = BookChecker(str(tmp_path))

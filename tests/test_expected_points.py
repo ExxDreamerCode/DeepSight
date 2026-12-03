@@ -116,6 +116,6 @@ def test_lost_position_has_almost_nothing_left_to_lose():
 
 
 def test_extreme_centipawns_do_not_overflow():
-    assert cp_to_expected_points(10 ** 6) == 1.0
-    assert cp_to_expected_points(-(10 ** 6)) == 0.0
+    assert cp_to_expected_points(10**6) == 1.0
+    assert cp_to_expected_points(-(10**6)) == 0.0
     assert not math.isnan(cp_to_expected_points(1e9))

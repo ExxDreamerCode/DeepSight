@@ -68,10 +68,12 @@ def analyse(pgn, time_per_move=120, timeout=240, game_state=None, **settings):
     deadline = time.time() + timeout
     while analysis._running and time.time() < deadline:
         from PyQt6.QtCore import QCoreApplication
+
         QCoreApplication.processEvents()
         time.sleep(0.01)
 
     from PyQt6.QtCore import QCoreApplication
+
     for _ in range(5):
         QCoreApplication.processEvents()
         time.sleep(0.01)

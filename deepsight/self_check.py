@@ -1,10 +1,12 @@
 from __future__ import annotations
+
 import json
 import os
 import platform
 import subprocess
 import sys
-from typing import Any, Dict, Optional
+from typing import Any
+
 from . import __version__
 from .engine_registry import BUILTIN_ENGINE_VERSIONS, get_data_path, get_engine_path
 
@@ -21,6 +23,7 @@ _DATA_DIRS = {
     "move_icons": "images/moves",
 }
 
+
 def _count_data_files(relative_path: str) -> int:
     path = get_data_path(relative_path)
     if not os.path.isdir(path):
@@ -28,7 +31,7 @@ def _count_data_files(relative_path: str) -> int:
     return sum(1 for name in os.listdir(path) if os.path.isfile(os.path.join(path, name)))
 
 
-def _qt_version() -> Optional[str]:
+def _qt_version() -> str | None:
     try:
         from PyQt6.QtCore import QT_VERSION_STR
     except Exception:
@@ -53,12 +56,13 @@ def _handshake(path: str):
 
     for line in finished.stdout.splitlines():
         if line.startswith("id name"):
-            return True, line[len("id name"):].strip()
+            return True, line[len("id name") :].strip()
     return True, ""
 
-def engine_report(engine_type: str, handshake: bool = True) -> Dict[str, Any]:
+
+def engine_report(engine_type: str, handshake: bool = True) -> dict[str, Any]:
     path = get_engine_path(engine_type)
-    report: Dict[str, Any] = {
+    report: dict[str, Any] = {
         "version": BUILTIN_ENGINE_VERSIONS.get(engine_type),
         "path": path,
         "present": bool(path),
@@ -70,16 +74,16 @@ def engine_report(engine_type: str, handshake: bool = True) -> Dict[str, Any]:
     return report
 
 
-def build_report(handshake: bool = True) -> Dict[str, Any]:
+def build_report(handshake: bool = True) -> dict[str, Any]:
     engines = {name: engine_report(name, handshake) for name in sorted(BUILTIN_ENGINE_VERSIONS)}
 
-    data: Dict[str, Any] = {}
+    data: dict[str, Any] = {}
     for key, relative_path in _DATA_FILES.items():
         data[key] = os.path.isfile(get_data_path(relative_path))
     for key, relative_path in _DATA_DIRS.items():
         data[key] = _count_data_files(relative_path)
 
-    report: Dict[str, Any] = {
+    report: dict[str, Any] = {
         "version": __version__,
         "frozen": bool(getattr(sys, "frozen", False)),
         "platform": platform.system(),
@@ -93,20 +97,21 @@ def build_report(handshake: bool = True) -> Dict[str, Any]:
     engines_ok = all(
         engine["present"] and engine.get("uci_ok", True) for engine in engines.values()
     )
-    data_ok = all(
-        bool(value) if isinstance(value, bool) else value > 0 for value in data.values()
-    )
+    data_ok = all(bool(value) if isinstance(value, bool) else value > 0 for value in data.values())
     report["ok"] = engines_ok and data_ok
     return report
 
-def render_report(report: Dict[str, Any]) -> str:
+
+def render_report(report: dict[str, Any]) -> str:
     return json.dumps(report, indent=2, sort_keys=True)
 
-def write_report(report: Dict[str, Any], target: str) -> None:
+
+def write_report(report: dict[str, Any], target: str) -> None:
     with open(target, "w", encoding="utf-8") as handle:
         handle.write(render_report(report) + "\n")
 
-def summarize(report: Dict[str, Any]) -> str:
+
+def summarize(report: dict[str, Any]) -> str:
     engines = ", ".join(
         f"{name} {engine['version']}"
         f"{'' if engine.get('uci_ok', engine['present']) else ' (no answer)'}"

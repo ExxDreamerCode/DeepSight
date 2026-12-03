@@ -1,25 +1,31 @@
-from typing import Optional
-
 import os
 
-from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
-                             QStatusBar, QLabel, QProgressBar,
-                             QMessageBox, QMenuBar, QMenu, QFileDialog,
-                             QDialog, QTextEdit, QPushButton)
-from PyQt6.QtCore import Qt, QTimer, QMutex, QMutexLocker
-from PyQt6.QtGui import QAction, QKeyEvent, QIcon
-
 import chess
+from PyQt6.QtCore import QMutex, QMutexLocker, Qt, QTimer
+from PyQt6.QtGui import QAction, QIcon, QKeyEvent
+from PyQt6.QtWidgets import (
+    QDialog,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QStatusBar,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
 
-from .models.game_state import GameState, MoveEval, AnalyzedMove
-from .board_widget import BoardWidget
-from .eval_bar import EvalBar
-from .move_list_panel import MoveListPanel
-from .input_panel import InputPanel
 from .analysis_engine import AnalysisEngine
-from .engine_manager import EngineProtocol
+from .board_widget import BoardWidget
 from .engine_registry import get_data_path
-from .move_classifier import MoveClassifier, BookChecker
+from .eval_bar import EvalBar
+from .input_panel import InputPanel
+from .models.game_state import GameState, MoveEval
+from .move_classifier import BookChecker, MoveClassifier
+from .move_list_panel import MoveListPanel
 from .quick_evaluator import QuickEvaluator
 from .sound_manager import SoundManager
 
@@ -60,16 +66,16 @@ class MainWindow(QMainWindow):
         book_count = self.book_checker.load_books()
         print(f"Loaded {book_count} book moves")
 
-        self.analysis: Optional[AnalysisEngine] = None
+        self.analysis: AnalysisEngine | None = None
         self._skip_live = False
         self._debug_dialog = EngineOutputDialog(self)
-        self.quick_eval: Optional[QuickEvaluator] = None
-        self._last_live_eval: Optional[MoveEval] = None
-        self._last_live_best_move: Optional[chess.Move] = None
-        self._last_live_fen: Optional[str] = None
+        self.quick_eval: QuickEvaluator | None = None
+        self._last_live_eval: MoveEval | None = None
+        self._last_live_best_move: chess.Move | None = None
+        self._last_live_fen: str | None = None
         self._eval_mutex = QMutex()
         self._quick_eval_pending = False
-        self._quick_eval_timer: Optional[QTimer] = None
+        self._quick_eval_timer: QTimer | None = None
         self.sound_manager = SoundManager()
 
         self._setup_ui()
@@ -147,7 +153,9 @@ class MainWindow(QMainWindow):
         a = QAction("Sound", self)
         a.setCheckable(True)
         a.setChecked(self.sound_manager.is_enabled())
-        a.triggered.connect(lambda checked: self._ui_click_and(lambda: self.sound_manager.set_enabled(checked)))
+        a.triggered.connect(
+            lambda checked: self._ui_click_and(lambda: self.sound_manager.set_enabled(checked))
+        )
         vm.addAction(a)
         vm.addSeparator()
 
@@ -222,12 +230,12 @@ class MainWindow(QMainWindow):
     def _update_display_after_navigation(self, scroll_history: bool = False):
         cur = self.game_state.current_move
         idx = self.game_state.current_move_index
-        
+
         self.board.update()
         self.move_list.select_move(idx, scroll=scroll_history)
 
         self._quick_evaluate()
-        
+
         if cur:
             self.board.set_last_move(cur.move)
             classification = cur.classification or None
@@ -236,7 +244,7 @@ class MainWindow(QMainWindow):
                 self.board.set_best_move_arrow(cur.best_move.from_square, cur.best_move.to_square)
             else:
                 self.board.clear_arrow()
-            
+
             # Звуковой эффект при навигации по ходам (стрелочки, клик по списку)
             if idx == 0:
                 board_before = chess.Board()
@@ -284,7 +292,9 @@ class MainWindow(QMainWindow):
                         score_cp = -score_cp
                     if mate is not None:
                         mate = -mate
-                self.eval_bar.set_eval(score_cp=score_cp, mate=mate, depth=ev_before_next.depth or 0)
+                self.eval_bar.set_eval(
+                    score_cp=score_cp, mate=mate, depth=ev_before_next.depth or 0
+                )
             elif cur.eval_before:
                 ev = cur.eval_before
                 score_cp = ev.score_cp
@@ -302,14 +312,20 @@ class MainWindow(QMainWindow):
                         self.eval_bar.set_eval(mate=-1, depth=0)
                     else:
                         self.eval_bar.set_eval(mate=1, depth=0)
-                elif board.is_stalemate() or board.is_insufficient_material() or board.can_claim_draw():
+                elif (
+                    board.is_stalemate()
+                    or board.is_insufficient_material()
+                    or board.can_claim_draw()
+                ):
                     self.eval_bar.set_eval(score_cp=0.0, depth=0)
                 else:
                     pass
 
             if cur.eval_before or cur.eval_after:
                 if cur.classification:
-                    self.status_label.setText(f"Move {cur.move_number}: {cur.san} — {cur.classification}")
+                    self.status_label.setText(
+                        f"Move {cur.move_number}: {cur.san} — {cur.classification}"
+                    )
                 else:
                     self.status_label.setText(f"Move {cur.move_number}: {cur.san}")
             else:
@@ -353,6 +369,7 @@ class MainWindow(QMainWindow):
             return
         self._debug(f"Testing engine: {ep} ({pr.value})")
         from .engine_manager import EngineManager
+
         eng = EngineManager(ep, pr)
         ok = eng.start()
         self._debug(f"Engine start: {ok}")
@@ -362,13 +379,14 @@ class MainWindow(QMainWindow):
         eng.set_position_from_moves([])
         eng.start_analysis(movetime=2000)
         import time
+
         time.sleep(2.5)
         eng.stop_analysis()
         eng.stop()
         lines = eng.get_output()
         self._debug(f"Engine output ({len(lines)} lines):")
-        for l in lines:
-            self._debug(f"  {l}")
+        for line in lines:
+            self._debug(f"  {line}")
 
     def _on_pgn_loaded(self, text: str):
         self._stop_analysis()
@@ -425,10 +443,7 @@ class MainWindow(QMainWindow):
         self.board.set_move_classification(None, None)
         self.board.set_last_move(move)
         self.board.clear_arrow()
-        self.move_list.refresh(
-            select_index=self.game_state.current_move_index,
-            scroll=False
-        )
+        self.move_list.refresh(select_index=self.game_state.current_move_index, scroll=False)
         self._skip_live = True
 
         self.sound_manager.play_move(
@@ -484,10 +499,10 @@ class MainWindow(QMainWindow):
             self.book_indicator.setText("")
             self.status_label.setText("Ready")
             return
-            
+
         if idx < 0 or idx >= len(self.game_state.moves):
             idx = max(0, min(idx, len(self.game_state.moves) - 1))
-        
+
         self.game_state.go_to_move(idx)
         self._update_display_after_navigation(scroll_history=False)
 
@@ -501,10 +516,7 @@ class MainWindow(QMainWindow):
 
         self.board.update()
         self.eval_bar.clear()
-        self.move_list.refresh(
-            select_index=self.game_state.current_move_index,
-            scroll=True
-        )
+        self.move_list.refresh(select_index=self.game_state.current_move_index, scroll=True)
         self.board.clear_arrow()
         self._skip_live = True
         cur = self.game_state.current_move
@@ -549,7 +561,9 @@ class MainWindow(QMainWindow):
         ep = self.input_panel.get_engine_path()
         pr = self.input_panel.get_protocol()
         if not self.game_state.moves:
-            QMessageBox.warning(self, "Warning", "No moves to analyze. Load PGN or make moves first.")
+            QMessageBox.warning(
+                self, "Warning", "No moves to analyze. Load PGN or make moves first."
+            )
             return
         if not ep:
             QMessageBox.warning(self, "Engine Error", "No engine found. Please select an engine.")
@@ -557,20 +571,24 @@ class MainWindow(QMainWindow):
 
         self.input_panel.set_analysis_running(True)
 
-        self._debug(f"Starting analysis: engine={ep}, protocol={pr.value}, moves={len(self.game_state.moves)}")
+        self._debug(
+            f"Starting analysis: engine={ep}, protocol={pr.value}, moves={len(self.game_state.moves)}"
+        )
 
         self._stop_quick_eval(hard=True)
 
-        self.analysis = AnalysisEngine(self.game_state, ep, pr, self.classifier,
-                                       use_nnue=self.input_panel.get_nnue())
+        self.analysis = AnalysisEngine(
+            self.game_state, ep, pr, self.classifier, use_nnue=self.input_panel.get_nnue()
+        )
         self.analysis.time_per_move = self.input_panel.get_time_per_move()
         self.analysis.depth = self.input_panel.get_depth()
         self.analysis.skip_analyzed = self.input_panel.get_skip_analyzed()
 
         pending = self.analysis.pending_move_count()
         if pending < len(self.game_state.moves):
-            self._debug(f"{len(self.game_state.moves) - pending} move(s) already analyzed, "
-                        f"{pending} to go")
+            self._debug(
+                f"{len(self.game_state.moves) - pending} move(s) already analyzed, {pending} to go"
+            )
 
         self.progress_bar.setVisible(True)
         self.progress_bar.setMaximum(len(self.game_state.moves))
@@ -592,7 +610,14 @@ class MainWindow(QMainWindow):
                 self.analysis.stop()
             except:
                 pass
-            for s in ('move_analyzed', 'progress_changed', 'analysis_complete', 'live_updated', 'analysis_error', 'engine_output'):
+            for s in (
+                "move_analyzed",
+                "progress_changed",
+                "analysis_complete",
+                "live_updated",
+                "analysis_error",
+                "engine_output",
+            ):
                 try:
                     getattr(self.analysis, s).disconnect()
                 except:
@@ -650,7 +675,6 @@ class MainWindow(QMainWindow):
                 self.eval_bar.set_eval(score_cp=0.0, depth=0)
                 return
 
-
             ep = self.input_panel.get_engine_path()
             pr = self.input_panel.get_protocol()
 
@@ -702,7 +726,9 @@ class MainWindow(QMainWindow):
             display = "?"
 
         if self.game_state.current_move:
-            self.status_label.setText(f"Move {self.game_state.current_move.move_number}: {display} (depth={ev.depth})")
+            self.status_label.setText(
+                f"Move {self.game_state.current_move.move_number}: {display} (depth={ev.depth})"
+            )
 
     def _stop_quick_eval(self, hard: bool = False):
         with QMutexLocker(self._eval_mutex):
@@ -730,10 +756,7 @@ class MainWindow(QMainWindow):
 
     def _on_move_analyzed(self, md):
         try:
-            idx = next(
-                i for i, move in enumerate(self.game_state.moves)
-                if move is md
-            )
+            idx = next(i for i, move in enumerate(self.game_state.moves) if move is md)
         except StopIteration:
             self.move_list.refresh(scroll=False)
             return
@@ -782,8 +805,9 @@ class MainWindow(QMainWindow):
         self._debug(f"ANALYSIS ERROR: {msg}")
         QMessageBox.warning(self, "Analysis Error", msg)
 
-    def _on_live_update(self, ev: MoveEval, bm: Optional[chess.Move], side: chess.Color,
-                        fen: str = ""):
+    def _on_live_update(
+        self, ev: MoveEval, bm: chess.Move | None, side: chess.Color, fen: str = ""
+    ):
         if self._skip_live:
             self._skip_live = False
             return
@@ -810,7 +834,7 @@ class MainWindow(QMainWindow):
             display = "?"
         self.status_label.setText(f"Analysis: {display} (depth={ev.depth})")
 
-    def _set_best_move_arrow(self, best_move: Optional[chess.Move]):
+    def _set_best_move_arrow(self, best_move: chess.Move | None):
         if best_move is None or best_move not in self.game_state.board.legal_moves:
             self.board.clear_arrow()
             return
@@ -818,10 +842,12 @@ class MainWindow(QMainWindow):
         self.board.set_best_move_arrow(best_move.from_square, best_move.to_square)
 
     def _menu_load_pgn(self):
-        fp, _ = QFileDialog.getOpenFileName(self, "Load PGN", "", "PGN Files (*.pgn);;All Files (*.*)")
+        fp, _ = QFileDialog.getOpenFileName(
+            self, "Load PGN", "", "PGN Files (*.pgn);;All Files (*.*)"
+        )
         if fp:
             try:
-                with open(fp, "r", encoding="utf-8") as f:
+                with open(fp, encoding="utf-8") as f:
                     self._on_pgn_loaded(f.read())
             except Exception as e:
                 QMessageBox.warning(self, "Error", f"Failed to load PGN: {e}")

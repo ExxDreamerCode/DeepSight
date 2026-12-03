@@ -10,8 +10,8 @@ from deepsight.classification_types import (
     is_endgame_position,
 )
 from deepsight.expected_points import Score, slope
-from deepsight.move_classifier import BookChecker, MoveClassifier
 from deepsight.models.game_state import MoveEval
+from deepsight.move_classifier import BookChecker, MoveClassifier
 
 START = chess.STARTING_FEN
 
@@ -37,9 +37,16 @@ def score_after_for_loss(ep_before: float, loss: float, rating=None) -> Score:
     return score_for_ep(1.0 - target, rating=rating)
 
 
-def classify(played: str, best: str, before: Score, after: Score,
-             classifier: MoveClassifier = None, fen: str = START,
-             alternatives=None, prev_player_ep=None):
+def classify(
+    played: str,
+    best: str,
+    before: Score,
+    after: Score,
+    classifier: MoveClassifier = None,
+    fen: str = START,
+    alternatives=None,
+    prev_player_ep=None,
+):
     classifier = classifier or make_classifier()
     board = chess.Board(fen)
     return classifier.classify(
@@ -53,24 +60,27 @@ def classify(played: str, best: str, before: Score, after: Score,
     )
 
 
-@pytest.mark.parametrize("loss,expected", [
-    (0.0, MoveClassification.BEST.value),
-    (0.005, MoveClassification.EXCELLENT.value),
-    (0.018, MoveClassification.EXCELLENT.value),
-    (0.022, MoveClassification.GOOD.value),
-    (0.048, MoveClassification.GOOD.value),
-    (0.052, MoveClassification.INACCURACY.value),
-    (0.098, MoveClassification.INACCURACY.value),
-    (0.102, MoveClassification.MISTAKE.value),
-    (0.198, MoveClassification.MISTAKE.value),
-    (0.202, MoveClassification.BLUNDER.value),
-    (0.50, MoveClassification.BLUNDER.value),
-])
+@pytest.mark.parametrize(
+    "loss,expected",
+    [
+        (0.0, MoveClassification.BEST.value),
+        (0.005, MoveClassification.EXCELLENT.value),
+        (0.018, MoveClassification.EXCELLENT.value),
+        (0.022, MoveClassification.GOOD.value),
+        (0.048, MoveClassification.GOOD.value),
+        (0.052, MoveClassification.INACCURACY.value),
+        (0.098, MoveClassification.INACCURACY.value),
+        (0.102, MoveClassification.MISTAKE.value),
+        (0.198, MoveClassification.MISTAKE.value),
+        (0.202, MoveClassification.BLUNDER.value),
+        (0.50, MoveClassification.BLUNDER.value),
+    ],
+)
 def test_expected_point_bands(loss, expected):
     ep_before = 0.5
-    result = classify("g1f3", "e2e4",
-                      score_for_ep(ep_before),
-                      score_after_for_loss(ep_before, loss))
+    result = classify(
+        "g1f3", "e2e4", score_for_ep(ep_before), score_after_for_loss(ep_before, loss)
+    )
     assert result.label == expected, result.reason
 
 
@@ -108,10 +118,12 @@ def test_equal_position_punishes_the_same_material_loss():
 
 def test_winning_position_is_forgiving_about_material():
     comfortable = classify("g1f3", "e2e4", Score.from_cp(800), Score.from_cp(-500))
-    assert comfortable.label in (MoveClassification.BEST.value,
-                                 MoveClassification.EXCELLENT.value,
-                                 MoveClassification.GOOD.value,
-                                 MoveClassification.INACCURACY.value)
+    assert comfortable.label in (
+        MoveClassification.BEST.value,
+        MoveClassification.EXCELLENT.value,
+        MoveClassification.GOOD.value,
+        MoveClassification.INACCURACY.value,
+    )
 
     fatal = classify("g1f3", "e2e4", Score.from_cp(100), Score.from_cp(200))
     assert fatal.label == MoveClassification.BLUNDER.value
@@ -124,30 +136,33 @@ def test_losing_player_gaining_material_is_labelled_well():
 
 
 def test_delivering_checkmate_is_best():
-    result = classify("a1a8", "a1a8", Score(mate=1), Score(mate=0),
-                      fen="6k1/5ppp/8/8/8/8/8/R6K w - - 0 1")
+    result = classify(
+        "a1a8", "a1a8", Score(mate=1), Score(mate=0), fen="6k1/5ppp/8/8/8/8/8/R6K w - - 0 1"
+    )
     assert result.label == MoveClassification.BEST.value
     assert result.reason == "checkmate"
 
 
 def test_missing_a_forced_mate_is_a_miss():
-    result = classify("h2h3", "a1a8", Score(mate=1), Score.from_cp(-900),
-                      fen="6k1/5ppp/8/8/8/8/7P/R6K w - - 0 1")
+    result = classify(
+        "h2h3", "a1a8", Score(mate=1), Score.from_cp(-900), fen="6k1/5ppp/8/8/8/8/7P/R6K w - - 0 1"
+    )
     assert result.label == MoveClassification.MISS.value
     assert "mate" in result.reason
 
 
 def test_keeping_the_mate_alive_is_not_a_miss():
-    result = classify("a1a8", "a1a8", Score(mate=1), Score(mate=-5),
-                      fen="6k1/5ppp/8/8/8/8/8/R6K w - - 0 1")
+    result = classify(
+        "a1a8", "a1a8", Score(mate=1), Score(mate=-5), fen="6k1/5ppp/8/8/8/8/8/R6K w - - 0 1"
+    )
     assert result.label == MoveClassification.BEST.value
 
 
 def test_throwing_away_a_winning_position_is_a_miss():
     ep_before = 0.85
-    result = classify("g1f3", "e2e4",
-                      score_for_ep(ep_before),
-                      score_after_for_loss(ep_before, 0.35))
+    result = classify(
+        "g1f3", "e2e4", score_for_ep(ep_before), score_after_for_loss(ep_before, 0.35)
+    )
     assert result.label == MoveClassification.MISS.value
     assert "winning continuation" in result.reason
 
@@ -161,15 +176,20 @@ def test_single_legal_move_is_forced():
     board = chess.Board(FORCED_MOVE)
     assert board.legal_moves.count() == 1
 
-    result = classify("a1b1", "a1b1", Score.from_cp(-300), Score.from_cp(320),
-                      fen=FORCED_MOVE)
+    result = classify("a1b1", "a1b1", Score.from_cp(-300), Score.from_cp(320), fen=FORCED_MOVE)
     assert result.label == MoveClassification.FORCED.value
 
 
 def test_forced_label_can_be_disabled():
     classifier = make_classifier(mark_forced_moves=False)
-    result = classify("a1b1", "a1b1", Score.from_cp(-300), Score.from_cp(300),
-                      classifier=classifier, fen=FORCED_MOVE)
+    result = classify(
+        "a1b1",
+        "a1b1",
+        Score.from_cp(-300),
+        Score.from_cp(300),
+        classifier=classifier,
+        fen=FORCED_MOVE,
+    )
     assert result.label == MoveClassification.BEST.value
 
 
@@ -178,8 +198,7 @@ def test_book_move_is_recognised(tmp_path):
     book.write_text(f"{START}|g1f3\n", encoding="utf-8")
 
     classifier = MoveClassifier(book_checker=BookChecker(str(tmp_path)))
-    result = classify("g1f3", "g1f3", Score.from_cp(20), Score.from_cp(-20),
-                      classifier=classifier)
+    result = classify("g1f3", "g1f3", Score.from_cp(20), Score.from_cp(-20), classifier=classifier)
     assert result.label == MoveClassification.BOOK.value
 
 
@@ -187,17 +206,19 @@ def test_non_book_move_is_graded(tmp_path):
     (tmp_path / "opening.txt").write_text(f"{START}|e2e4\n", encoding="utf-8")
 
     classifier = MoveClassifier(book_checker=BookChecker(str(tmp_path)))
-    result = classify("g1f3", "g1f3", Score.from_cp(20), Score.from_cp(-20),
-                      classifier=classifier)
+    result = classify("g1f3", "g1f3", Score.from_cp(20), Score.from_cp(-20), classifier=classifier)
     assert result.label == MoveClassification.BEST.value
 
 
 def test_greek_gift_is_brilliant():
     classifier = make_classifier(sacrifice_cp=200)
     result = classify(
-        "d3h7", "d3h7",
-        Score.from_cp(100), Score.from_cp(-100),
-        classifier=classifier, fen=GREEK_GIFT,
+        "d3h7",
+        "d3h7",
+        Score.from_cp(100),
+        Score.from_cp(-100),
+        classifier=classifier,
+        fen=GREEK_GIFT,
         alternatives=[(chess.Move.from_uci("a2a3"), Score.from_cp(60))],
     )
 
@@ -207,8 +228,7 @@ def test_greek_gift_is_brilliant():
 
 
 def test_sacrifice_without_multipv_data_is_not_brilliant():
-    result = classify("d3h7", "d3h7", Score.from_cp(100), Score.from_cp(-100),
-                      fen=GREEK_GIFT)
+    result = classify("d3h7", "d3h7", Score.from_cp(100), Score.from_cp(-100), fen=GREEK_GIFT)
     assert result.label == MoveClassification.BEST.value
     assert result.is_sacrifice
 
@@ -216,9 +236,12 @@ def test_sacrifice_without_multipv_data_is_not_brilliant():
 def test_brilliant_needs_a_bad_position_guard():
     classifier = make_classifier(sacrifice_cp=200)
     result = classify(
-        "d3h7", "d3h7",
-        Score.from_cp(100), Score.from_cp(700),
-        classifier=classifier, fen=GREEK_GIFT,
+        "d3h7",
+        "d3h7",
+        Score.from_cp(100),
+        Score.from_cp(700),
+        classifier=classifier,
+        fen=GREEK_GIFT,
         alternatives=[(chess.Move.from_uci("a2a3"), Score.from_cp(60))],
     )
     assert result.label != MoveClassification.BRILLIANT.value
@@ -227,9 +250,12 @@ def test_brilliant_needs_a_bad_position_guard():
 def test_brilliant_needs_a_choice():
     classifier = make_classifier(sacrifice_cp=200)
     result = classify(
-        "d3h7", "d3h7",
-        Score.from_cp(100), Score.from_cp(-100),
-        classifier=classifier, fen=GREEK_GIFT,
+        "d3h7",
+        "d3h7",
+        Score.from_cp(100),
+        Score.from_cp(-100),
+        classifier=classifier,
+        fen=GREEK_GIFT,
         alternatives=[
             (chess.Move.from_uci("a2a3"), Score.from_cp(-400)),
             (chess.Move.from_uci("h2h3"), Score.from_cp(-500)),
@@ -242,9 +268,12 @@ def test_brilliant_needs_a_choice():
 def test_brilliant_is_not_awarded_when_already_completely_winning():
     classifier = make_classifier(sacrifice_cp=200)
     result = classify(
-        "d3h7", "d3h7",
-        Score.from_cp(100), Score.from_cp(-100),
-        classifier=classifier, fen=GREEK_GIFT,
+        "d3h7",
+        "d3h7",
+        Score.from_cp(100),
+        Score.from_cp(-100),
+        classifier=classifier,
+        fen=GREEK_GIFT,
         alternatives=[
             (chess.Move.from_uci("a2a3"), Score.from_cp(900)),
             (chess.Move.from_uci("h2h3"), Score.from_cp(850)),
@@ -259,9 +288,12 @@ def test_endgame_sacrifice_must_be_the_only_good_move():
     assert is_endgame_position(board)
 
     brilliant = classify(
-        "e3e5", "e3e5",
-        Score.from_cp(50), Score.from_cp(-50),
-        classifier=classifier, fen=ENDGAME_SAC,
+        "e3e5",
+        "e3e5",
+        Score.from_cp(50),
+        Score.from_cp(-50),
+        classifier=classifier,
+        fen=ENDGAME_SAC,
         alternatives=[
             (chess.Move.from_uci("e3e2"), Score.from_cp(-200)),
             (chess.Move.from_uci("e3a3"), Score.from_cp(-150)),
@@ -270,9 +302,12 @@ def test_endgame_sacrifice_must_be_the_only_good_move():
     assert brilliant.label == MoveClassification.BRILLIANT.value
 
     guarded = classify(
-        "e3e5", "e3e5",
-        Score.from_cp(50), Score.from_cp(-50),
-        classifier=classifier, fen=ENDGAME_SAC,
+        "e3e5",
+        "e3e5",
+        Score.from_cp(50),
+        Score.from_cp(-50),
+        classifier=classifier,
+        fen=ENDGAME_SAC,
         alternatives=[(chess.Move.from_uci("e3e2"), Score.from_cp(40))],
     )
     assert guarded.label != MoveClassification.BRILLIANT.value
@@ -281,17 +316,23 @@ def test_endgame_sacrifice_must_be_the_only_good_move():
 def test_a_move_that_wins_material_is_never_brilliant():
     classifier = make_classifier(sacrifice_cp=200)
     result = classify(
-        "d3h7", "d3h7",
-        Score.from_cp(100), Score.from_cp(-100),
-        classifier=classifier, fen=GREEK_GIFT,
+        "d3h7",
+        "d3h7",
+        Score.from_cp(100),
+        Score.from_cp(-100),
+        classifier=classifier,
+        fen=GREEK_GIFT,
         alternatives=[(chess.Move.from_uci("a2a3"), Score.from_cp(60))],
     )
     assert result.is_sacrifice
 
     quiet = classify(
-        "a2a3", "d3h7",
-        Score.from_cp(100), Score.from_cp(-40),
-        classifier=classifier, fen=GREEK_GIFT,
+        "a2a3",
+        "d3h7",
+        Score.from_cp(100),
+        Score.from_cp(-40),
+        classifier=classifier,
+        fen=GREEK_GIFT,
         alternatives=[(chess.Move.from_uci("h2h3"), Score.from_cp(60))],
     )
     assert quiet.label != MoveClassification.BRILLIANT.value
@@ -303,14 +344,24 @@ def test_rating_changes_what_counts_as_a_sacrifice():
     assert beginner.config.sacrifice_threshold() == 100
     assert make_classifier(rating=2300).config.sacrifice_threshold() == 300
 
-    result = classify("d3h7", "d3h7", Score.from_cp(100), Score.from_cp(-100),
-                      classifier=beginner, fen=GREEK_GIFT, alternatives=pawn_sac)
+    result = classify(
+        "d3h7",
+        "d3h7",
+        Score.from_cp(100),
+        Score.from_cp(-100),
+        classifier=beginner,
+        fen=GREEK_GIFT,
+        alternatives=pawn_sac,
+    )
     assert result.label == MoveClassification.BRILLIANT.value
 
 
 def test_only_good_move_is_great():
     result = classify(
-        "g1f3", "g1f3", Score.from_cp(0), Score.from_cp(0),
+        "g1f3",
+        "g1f3",
+        Score.from_cp(0),
+        Score.from_cp(0),
         alternatives=[
             (chess.Move.from_uci("e2e4"), Score.from_cp(-150)),
             (chess.Move.from_uci("d2d4"), Score.from_cp(-250)),
@@ -323,7 +374,10 @@ def test_only_good_move_is_great():
 
 def test_a_good_alternative_prevents_great():
     result = classify(
-        "g1f3", "g1f3", Score.from_cp(0), Score.from_cp(0),
+        "g1f3",
+        "g1f3",
+        Score.from_cp(0),
+        Score.from_cp(0),
         alternatives=[(chess.Move.from_uci("e2e4"), Score.from_cp(-5))],
     )
     assert result.label == MoveClassification.BEST.value
@@ -333,8 +387,10 @@ def test_a_good_alternative_prevents_great():
 def test_great_does_not_fire_in_a_dead_lost_position():
     ep_before = 0.02
     result = classify(
-        "g1f3", "g1f3",
-        score_for_ep(ep_before), score_after_for_loss(ep_before, 0.0),
+        "g1f3",
+        "g1f3",
+        score_for_ep(ep_before),
+        score_after_for_loss(ep_before, 0.0),
         alternatives=[(chess.Move.from_uci("e2e4"), Score.from_cp(-1500))],
     )
     assert result.label != MoveClassification.GREAT.value
@@ -343,8 +399,10 @@ def test_great_does_not_fire_in_a_dead_lost_position():
 def test_turning_a_losing_position_into_an_equal_one_is_great():
     ep = 0.55
     result = classify(
-        "g1f3", "g1f3",
-        score_for_ep(ep), score_after_for_loss(ep, 0.0),
+        "g1f3",
+        "g1f3",
+        score_for_ep(ep),
+        score_after_for_loss(ep, 0.0),
         prev_player_ep=0.10,
     )
     assert result.label == MoveClassification.GREAT.value
@@ -354,8 +412,10 @@ def test_turning_a_losing_position_into_an_equal_one_is_great():
 def test_turning_an_equal_position_into_a_winning_one_is_great():
     ep = 0.85
     result = classify(
-        "g1f3", "g1f3",
-        score_for_ep(ep), score_after_for_loss(ep, 0.0),
+        "g1f3",
+        "g1f3",
+        score_for_ep(ep),
+        score_after_for_loss(ep, 0.0),
         prev_player_ep=0.50,
     )
     assert result.label == MoveClassification.GREAT.value
@@ -365,8 +425,10 @@ def test_turning_an_equal_position_into_a_winning_one_is_great():
 def test_quiet_move_from_an_equal_position_is_not_great():
     ep = 0.55
     result = classify(
-        "g1f3", "g1f3",
-        score_for_ep(ep), score_after_for_loss(ep, 0.0),
+        "g1f3",
+        "g1f3",
+        score_for_ep(ep),
+        score_after_for_loss(ep, 0.0),
         prev_player_ep=0.50,
     )
     assert result.label == MoveClassification.BEST.value
@@ -388,7 +450,10 @@ def test_accepts_move_eval_objects():
 
 def test_accepts_move_eval_alternatives():
     result = classify(
-        "g1f3", "g1f3", Score.from_cp(0), Score.from_cp(0),
+        "g1f3",
+        "g1f3",
+        Score.from_cp(0),
+        Score.from_cp(0),
         alternatives=[MoveEval(move=chess.Move.from_uci("e2e4"), score_cp=-200.0)],
     )
     assert result.only_good_move
@@ -397,7 +462,10 @@ def test_accepts_move_eval_alternatives():
 
 def test_alternatives_are_annotated_with_ep_and_see():
     result = classify(
-        "g1f3", "g1f3", Score.from_cp(0), Score.from_cp(0),
+        "g1f3",
+        "g1f3",
+        Score.from_cp(0),
+        Score.from_cp(0),
         alternatives=[(chess.Move.from_uci("e2e4"), Score.from_cp(-200))],
     )
     line = result.alternatives[0]
@@ -407,9 +475,15 @@ def test_alternatives_are_annotated_with_ep_and_see():
 
 def test_missing_multi_pv_line_is_skipped():
     result = classify(
-        "g1f3", "g1f3", Score.from_cp(0), Score.from_cp(0),
-        alternatives=[None, (chess.Move.null(), Score.from_cp(0)),
-                      (chess.Move.from_uci("e2e4"), Score.from_cp(-200))],
+        "g1f3",
+        "g1f3",
+        Score.from_cp(0),
+        Score.from_cp(0),
+        alternatives=[
+            None,
+            (chess.Move.null(), Score.from_cp(0)),
+            (chess.Move.from_uci("e2e4"), Score.from_cp(-200)),
+        ],
     )
     assert len(result.alternatives) == 1
 
@@ -426,9 +500,15 @@ def test_missing_evaluation_falls_back_gracefully():
 
 
 def test_result_metadata_is_populated():
-    result = classify("d3h7", "d3h7", Score.from_cp(100), Score.from_cp(-100),
-                      classifier=make_classifier(sacrifice_cp=200), fen=GREEK_GIFT,
-                      alternatives=[(chess.Move.from_uci("a2a3"), Score.from_cp(60))])
+    result = classify(
+        "d3h7",
+        "d3h7",
+        Score.from_cp(100),
+        Score.from_cp(-100),
+        classifier=make_classifier(sacrifice_cp=200),
+        fen=GREEK_GIFT,
+        alternatives=[(chess.Move.from_uci("a2a3"), Score.from_cp(60))],
+    )
 
     assert result.is_positive
     assert not result.is_negative

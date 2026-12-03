@@ -44,6 +44,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Check formatting (ruff format)
+        run: python -m ruff format --check deepsight main.py conftest.py tests
+
+      - name: Run the linter (ruff check)
+        run: python -m ruff check deepsight main.py conftest.py tests
+
       - name: Run the test suite
         run: python -m pytest -q
 

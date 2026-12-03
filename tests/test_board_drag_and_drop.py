@@ -34,13 +34,9 @@ def board(app):
 def _mouse_event(event_type, pos, button):
     modifiers = QtCore.Qt.KeyboardModifier.NoModifier
     try:
-        return QtGui.QMouseEvent(
-            event_type, pos, pos, pos, button, button, modifiers
-        )
+        return QtGui.QMouseEvent(event_type, pos, pos, pos, button, button, modifiers)
     except TypeError:
-        return QtGui.QMouseEvent(
-            event_type, pos, pos, button, button, modifiers
-        )
+        return QtGui.QMouseEvent(event_type, pos, pos, button, button, modifiers)
 
 
 def _center_of_square(widget, sq):
@@ -56,13 +52,17 @@ def _drag(board, from_sq, to_sq):
     press_pos = _center_of_square(board, from_sq)
     release_pos = _center_of_square(board, to_sq)
     board.mousePressEvent(
-        _mouse_event(QtCore.QEvent.Type.MouseButtonPress, press_pos, QtCore.Qt.MouseButton.LeftButton)
+        _mouse_event(
+            QtCore.QEvent.Type.MouseButtonPress, press_pos, QtCore.Qt.MouseButton.LeftButton
+        )
     )
     board.mouseMoveEvent(
         _mouse_event(QtCore.QEvent.Type.MouseMove, release_pos, QtCore.Qt.MouseButton.LeftButton)
     )
     board.mouseReleaseEvent(
-        _mouse_event(QtCore.QEvent.Type.MouseButtonRelease, release_pos, QtCore.Qt.MouseButton.LeftButton)
+        _mouse_event(
+            QtCore.QEvent.Type.MouseButtonRelease, release_pos, QtCore.Qt.MouseButton.LeftButton
+        )
     )
 
 
@@ -75,7 +75,9 @@ def _capture_moves(board):
 def test_dragging_lifts_piece_and_follows_cursor(board):
     press_pos = _center_of_square(board, chess.E2)
     board.mousePressEvent(
-        _mouse_event(QtCore.QEvent.Type.MouseButtonPress, press_pos, QtCore.Qt.MouseButton.LeftButton)
+        _mouse_event(
+            QtCore.QEvent.Type.MouseButtonPress, press_pos, QtCore.Qt.MouseButton.LeftButton
+        )
     )
     assert board._drag_active
     assert board._drag_from == chess.E2
@@ -130,14 +132,18 @@ def test_drag_off_board_snaps_back(board, app):
     moves = _capture_moves(board)
     press_pos = _center_of_square(board, chess.E2)
     board.mousePressEvent(
-        _mouse_event(QtCore.QEvent.Type.MouseButtonPress, press_pos, QtCore.Qt.MouseButton.LeftButton)
+        _mouse_event(
+            QtCore.QEvent.Type.MouseButtonPress, press_pos, QtCore.Qt.MouseButton.LeftButton
+        )
     )
     outside = QtCore.QPointF(-100, -100)
     board.mouseMoveEvent(
         _mouse_event(QtCore.QEvent.Type.MouseMove, outside, QtCore.Qt.MouseButton.LeftButton)
     )
     board.mouseReleaseEvent(
-        _mouse_event(QtCore.QEvent.Type.MouseButtonRelease, outside, QtCore.Qt.MouseButton.LeftButton)
+        _mouse_event(
+            QtCore.QEvent.Type.MouseButtonRelease, outside, QtCore.Qt.MouseButton.LeftButton
+        )
     )
     app.processEvents()
 
@@ -213,8 +219,17 @@ def test_classification_covers_all_labels():
     from deepsight.board_widget import CLASSIFICATION_BG
 
     for label in (
-        "Brilliant", "Great", "Best", "Excellent", "Good",
-        "Book", "Forced", "Inaccuracy", "Mistake", "Miss", "Blunder",
+        "Brilliant",
+        "Great",
+        "Best",
+        "Excellent",
+        "Good",
+        "Book",
+        "Forced",
+        "Inaccuracy",
+        "Mistake",
+        "Miss",
+        "Blunder",
     ):
         assert label in CLASSIFICATION_BG, f"missing bg color for {label}"
         bg = CLASSIFICATION_BG[label]
@@ -223,8 +238,17 @@ def test_classification_covers_all_labels():
 
 def test_classification_icons_loaded_for_all_labels(board):
     for label in (
-        "Brilliant", "Great", "Best", "Excellent", "Good",
-        "Book", "Forced", "Inaccuracy", "Mistake", "Miss", "Blunder",
+        "Brilliant",
+        "Great",
+        "Best",
+        "Excellent",
+        "Good",
+        "Book",
+        "Forced",
+        "Inaccuracy",
+        "Mistake",
+        "Miss",
+        "Blunder",
     ):
         assert label in board._classification_icons, f"missing icon for {label}"
         assert not board._classification_icons[label].isNull(), f"{label} icon is null"

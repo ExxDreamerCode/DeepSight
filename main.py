@@ -1,11 +1,11 @@
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from deepsight import __version__
-from deepsight.self_check import build_report, summarize, write_report
 from deepsight.engine_registry import get_data_path
+from deepsight.self_check import build_report, summarize, write_report
 
 
 def self_check_target(argv):
@@ -43,7 +43,9 @@ def configure_dark_palette(app):
     palette.setColor(QPalette.ColorRole.Highlight, QColor(74, 158, 255))
     palette.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
     palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor(110, 110, 110))
-    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(110, 110, 110))
+    palette.setColor(
+        QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(110, 110, 110)
+    )
     app.setPalette(palette)
 
 
@@ -56,6 +58,7 @@ def main():
         sys.exit(run_self_check(sys.argv))
 
     from PyQt6.QtWidgets import QApplication
+
     from deepsight.main_window import MainWindow
 
     app = QApplication(sys.argv)
@@ -79,11 +82,11 @@ def main():
         }
     """)
 
-
     window = MainWindow()
     window.show()
 
     sys.exit(app.exec())
+
 
 if __name__ == "__main__":
     main()

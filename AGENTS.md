@@ -8,3 +8,9 @@
 
 - Every behavioural change needs tests. Run the fast suite with `python -m pytest`.
 - The end-to-end suite needs an engine binary and is opt-in: `DEEPSIGHT_RUN_ENGINE_TESTS=1 python -m pytest`.
+
+## Linting and formatting
+
+- Python code is formatted and linted with **Ruff** (configured in `pyproject.toml`).
+- Before finishing any change, run `python -m ruff check deepsight main.py conftest.py tests` and `python -m ruff format --check deepsight main.py conftest.py tests` — both must pass cleanly (CI enforces this).
+- Prefer `ruff format` + `ruff check --fix` to apply fixes automatically; resolve remaining findings by editing the code, not by widening the ignore list without a good reason.

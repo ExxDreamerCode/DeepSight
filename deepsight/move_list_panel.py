@@ -1,12 +1,22 @@
-﻿from __future__ import annotations
-from typing import Optional, Dict, List
+from __future__ import annotations
+
 from pathlib import Path
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-                             QScrollArea, QFrame, QSizePolicy, QPushButton)
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QPixmap, QFont, QKeyEvent
+
 import chess
-from .models.game_state import GameState, AnalyzedMove
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QFont, QKeyEvent, QPixmap
+from PyQt6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
+
+from .models.game_state import AnalyzedMove, GameState
+
 
 def _classification_tooltip(move: AnalyzedMove) -> str:
     if not move.classification:
@@ -21,12 +31,13 @@ def _classification_tooltip(move: AnalyzedMove) -> str:
     if move.ep_loss is not None:
         lines.append(f"Expected points lost: {move.ep_loss:.3f}")
     if move.is_sacrifice:
-        lines.append(f"Material sacrificed (SEE {move.see})" if move.see is not None
-                     else "Material sacrificed")
-    if move.alternatives:
-        others = ", ".join(
-            f"{ev.move.uci()}({ev.score})" for ev in move.alternatives[:3]
+        lines.append(
+            f"Material sacrificed (SEE {move.see})"
+            if move.see is not None
+            else "Material sacrificed"
         )
+    if move.alternatives:
+        others = ", ".join(f"{ev.move.uci()}({ev.score})" for ev in move.alternatives[:3])
         lines.append(f"Alternatives: {others}")
 
     return "\n".join(lines)
@@ -35,7 +46,7 @@ def _classification_tooltip(move: AnalyzedMove) -> str:
 class MoveCell(QFrame):
     clicked = pyqtSignal(int)
 
-    def __init__(self, move: Optional[AnalyzedMove], move_index: int, parent=None):
+    def __init__(self, move: AnalyzedMove | None, move_index: int, parent=None):
         super().__init__(parent)
         self.move = move
         self.move_index = move_index
@@ -115,8 +126,13 @@ class MoveCell(QFrame):
 class MoveRow(QFrame):
     cell_clicked = pyqtSignal(int)
 
-    def __init__(self, move_number: int, white_move: Optional[AnalyzedMove] = None,
-                 black_move: Optional[AnalyzedMove] = None, parent=None):
+    def __init__(
+        self,
+        move_number: int,
+        white_move: AnalyzedMove | None = None,
+        black_move: AnalyzedMove | None = None,
+        parent=None,
+    ):
         super().__init__(parent)
         self.move_number = move_number
         self.white_move = white_move
@@ -156,7 +172,7 @@ class MoveRow(QFrame):
 
 
 class IconLabel(QLabel):
-    _icons: Dict[str, QPixmap] = {}
+    _icons: dict[str, QPixmap] = {}
 
     def __init__(self, classification: str, parent=None):
         super().__init__(parent)
@@ -164,16 +180,21 @@ class IconLabel(QLabel):
         if not IconLabel._icons:
             self._load_icons()
         if classification in IconLabel._icons:
-            self.setPixmap(IconLabel._icons[classification].scaled(
-                16, 16, Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation
-            ))
+            self.setPixmap(
+                IconLabel._icons[classification].scaled(
+                    16,
+                    16,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+            )
         else:
             self.setText("")
 
     @classmethod
     def _load_icons(cls):
         from .engine_registry import get_data_path
+
         moves_dir = get_data_path("images/moves")
         moves_path = Path(moves_dir)
         if moves_path.exists():
@@ -192,7 +213,7 @@ class MoveListPanel(QScrollArea):
     def __init__(self, game_state: GameState, parent=None):
         super().__init__(parent)
         self.game_state = game_state
-        self._rows: List[MoveRow] = []
+        self._rows: list[MoveRow] = []
         self._selected_index: int = -1
 
         outer = QWidget(self)
@@ -263,7 +284,11 @@ class MoveListPanel(QScrollArea):
         while i < len(moves):
             if moves[i].player == chess.WHITE:
                 white = moves[i]
-                black = moves[i + 1] if i + 1 < len(moves) and moves[i + 1].player == chess.BLACK else None
+                black = (
+                    moves[i + 1]
+                    if i + 1 < len(moves) and moves[i + 1].player == chess.BLACK
+                    else None
+                )
                 row = MoveRow(len(self._rows) + 1, white, black)
                 self._rows.append(row)
                 i += 2 if black else 1
@@ -317,8 +342,9 @@ class MoveListPanel(QScrollArea):
         if emit_signal:
             self.move_selected.emit(move_index)
 
-    def refresh(self, emit_signal: bool = False, select_index: Optional[int] = None,
-                scroll: bool = True):
+    def refresh(
+        self, emit_signal: bool = False, select_index: int | None = None, scroll: bool = True
+    ):
         if select_index is not None:
             idx_to_select = select_index
         else:
@@ -348,8 +374,7 @@ class MoveListPanel(QScrollArea):
         for row_index, row in enumerate(self._rows):
             if not isinstance(row, MoveRow):
                 continue
-            if (row.white_cell.move_index != move_index and
-                    row.black_cell.move_index != move_index):
+            if row.white_cell.move_index != move_index and row.black_cell.move_index != move_index:
                 continue
 
             scroll_pos = self.verticalScrollBar().value()
@@ -378,7 +403,10 @@ class MoveListPanel(QScrollArea):
     def scroll_to_move(self, move_index: int):
         for row in self._rows:
             if isinstance(row, MoveRow):
-                if row.white_cell.move_index == move_index or row.black_cell.move_index == move_index:
+                if (
+                    row.white_cell.move_index == move_index
+                    or row.black_cell.move_index == move_index
+                ):
                     self.ensureWidgetVisible(row)
                     break
 

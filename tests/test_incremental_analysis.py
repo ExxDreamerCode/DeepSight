@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import chess
-import pytest
 
 from deepsight.analysis_engine import AnalysisEngine
 from deepsight.engine_manager import EngineManager, EngineProtocol
@@ -17,7 +16,6 @@ PGN = """
 
 
 class FakeEngine:
-
     parse_uci_info = EngineManager.parse_uci_info
 
     def __init__(self, engine_path: str = "fake-engine"):
@@ -52,9 +50,7 @@ class FakeEngine:
         lines = []
         for rank in range(1, min(3, len(legal)) + 1):
             move = legal[rank - 1]
-            lines.append(
-                f"info depth 15 multipv {rank} score cp {30 - 10 * rank} pv {move.uci()}"
-            )
+            lines.append(f"info depth 15 multipv {rank} score cp {30 - 10 * rank} pv {move.uci()}")
         lines.append(f"bestmove {legal[0].uci()}")
         self._pending = lines
 
@@ -266,7 +262,12 @@ def test_branch_restore_reuses_cached_analysis():
     assert len(state.branches) == 1
     state.activate_branch(state.branches[0])
     assert [m.move.uci() for m in state.moves] == [
-        "e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6",
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a6",
     ]
 
     analysis, engine = run(state)

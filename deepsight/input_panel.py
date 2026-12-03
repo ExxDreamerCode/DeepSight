@@ -1,18 +1,33 @@
 from __future__ import annotations
-from typing import Optional, Callable
+
 from pathlib import Path
-import chess
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
-                             QLabel, QTextEdit, QComboBox, QFileDialog,
-                             QLineEdit, QGroupBox, QFormLayout, QSpinBox,
-                             QDoubleSpinBox, QMessageBox, QRadioButton, QButtonGroup, QCheckBox)
+
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QSpinBox,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+
 from .engine_manager import EngineProtocol
-from .engine_registry import list_engine_types, get_engine_display_name, get_engine_short_name
+from .engine_registry import get_engine_display_name, get_engine_short_name, list_engine_types
 from .models.game_state import GameState
 
 BUTTON_HEIGHT = 28
+
 
 class InputPanel(QWidget):
     pgn_loaded = pyqtSignal(str)
@@ -29,7 +44,7 @@ class InputPanel(QWidget):
         self.sound_manager = sound_manager
 
         self._engine_type = "ember"
-        self._external_engine_path: Optional[str] = None
+        self._external_engine_path: str | None = None
 
         layout = QVBoxLayout(self)
         layout.setSpacing(8)
@@ -59,7 +74,9 @@ class InputPanel(QWidget):
         self.external_path_label.setStyleSheet("color: #aaa; padding: 4px; font-size: 11px;")
         ext_row_layout.addWidget(self.external_path_label, 1)
         self.btn_select_external = QPushButton("Browse...")
-        self.btn_select_external.clicked.connect(lambda: self._ui_click_and(self._select_external_engine))
+        self.btn_select_external.clicked.connect(
+            lambda: self._ui_click_and(self._select_external_engine)
+        )
         ext_row_layout.addWidget(self.btn_select_external)
         self.external_row.setVisible(False)
         engine_layout.addWidget(self.external_row)
@@ -110,7 +127,9 @@ class InputPanel(QWidget):
         fen_layout = QHBoxLayout(fen_group)
         self.fen_input = QLineEdit()
         self.fen_input.setPlaceholderText("Enter FEN...")
-        self.fen_input.setStyleSheet("background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 4px;")
+        self.fen_input.setStyleSheet(
+            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 4px;"
+        )
         fen_layout.addWidget(self.fen_input)
         self.btn_load_fen = QPushButton("Set Position")
         self.btn_load_fen.clicked.connect(lambda: self._ui_click_and(self._load_fen))
@@ -121,7 +140,9 @@ class InputPanel(QWidget):
         move_layout = QHBoxLayout(move_group)
         self.move_input_field = QLineEdit()
         self.move_input_field.setPlaceholderText("e.g., e2e4 or e4")
-        self.move_input_field.setStyleSheet("background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 4px;")
+        self.move_input_field.setStyleSheet(
+            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 4px;"
+        )
         move_layout.addWidget(self.move_input_field)
         self.btn_send_move = QPushButton("Make Move")
         self.btn_send_move.clicked.connect(lambda: self._ui_click_and(self._send_manual_move))
@@ -139,7 +160,9 @@ class InputPanel(QWidget):
         self.time_spin.setDecimals(1)
         self.time_spin.setValue(1.0)
         self.time_spin.setSuffix(" sec")
-        self.time_spin.setStyleSheet("background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 1px;")
+        self.time_spin.setStyleSheet(
+            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 1px;"
+        )
         time_layout.addRow("Time/move:", self.time_spin)
         analysis_layout.addLayout(time_layout)
 
@@ -149,7 +172,9 @@ class InputPanel(QWidget):
         self.depth_spin.setRange(0, 99)
         self.depth_spin.setValue(0)
         self.depth_spin.setSpecialValueText("Auto")
-        self.depth_spin.setStyleSheet("background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 1px;")
+        self.depth_spin.setStyleSheet(
+            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 1px;"
+        )
         depth_layout.addRow("Depth:", self.depth_spin)
         analysis_layout.addLayout(depth_layout)
 
@@ -233,8 +258,7 @@ class InputPanel(QWidget):
 
     def _select_external_engine(self):
         file_path, _ = QFileDialog.getOpenFileName(
-            self, "Select Chess Engine", "",
-            "Engines (*.exe *);;All Files (*.*)"
+            self, "Select Chess Engine", "", "Engines (*.exe *);;All Files (*.*)"
         )
         if file_path:
             self._external_engine_path = file_path
@@ -264,7 +288,7 @@ class InputPanel(QWidget):
         )
         if file_path:
             try:
-                with open(file_path, "r", encoding="utf-8") as f:
+                with open(file_path, encoding="utf-8") as f:
                     content = f.read()
                 self.pgn_text.setText(content)
             except Exception as e:
@@ -289,7 +313,7 @@ class InputPanel(QWidget):
     def _flip_board(self):
         parent = self.parent()
         while parent is not None:
-            if hasattr(parent, 'board') and hasattr(parent.board, 'flip_board'):
+            if hasattr(parent, "board") and hasattr(parent.board, "flip_board"):
                 parent.board.flip_board()
                 break
             parent = parent.parent()
@@ -308,7 +332,7 @@ class InputPanel(QWidget):
     def get_engine_type(self) -> str:
         return self._engine_type
 
-    def get_engine_path(self) -> Optional[str]:
+    def get_engine_path(self) -> str | None:
         from .engine_registry import get_engine_path as resolve_engine_path
 
         path = resolve_engine_path(self._engine_type, self._external_engine_path)
@@ -325,12 +349,16 @@ class InputPanel(QWidget):
     def get_protocol(self) -> EngineProtocol:
         if self._engine_type in ("ember", "stockfish"):
             return EngineProtocol.UCI
-        return EngineProtocol.UCI if self.protocol_combo.currentText() == "UCI" else EngineProtocol.XBOARD
+        return (
+            EngineProtocol.UCI
+            if self.protocol_combo.currentText() == "UCI"
+            else EngineProtocol.XBOARD
+        )
 
     def get_time_per_move(self) -> int:
         return int(self.time_spin.value() * 1000)
 
-    def get_depth(self) -> Optional[int]:
+    def get_depth(self) -> int | None:
         d = self.depth_spin.value()
         return d if d > 0 else None
 

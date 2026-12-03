@@ -45,9 +45,7 @@ def test_parse_uci_info_defaults_to_no_rank():
 
 
 def test_parse_uci_info_reads_mate_scores():
-    info = manager_with_options().parse_uci_info(
-        "info depth 20 multipv 1 score mate -3 pv h7h8q"
-    )
+    info = manager_with_options().parse_uci_info("info depth 20 multipv 1 score mate -3 pv h7h8q")
     assert info["mate"] == -3
 
 
@@ -118,11 +116,14 @@ def test_move_eval_carries_the_multipv_rank():
     assert MoveEval(move=chess.Move.from_uci("e2e4")).multipv == 1
 
 
-@pytest.mark.parametrize("line", [
-    "info depth 5",
-    "bestmove e2e4",
-    "",
-    "uciok",
-])
+@pytest.mark.parametrize(
+    "line",
+    [
+        "info depth 5",
+        "bestmove e2e4",
+        "",
+        "uciok",
+    ],
+)
 def test_non_score_lines_are_ignored(line):
     assert manager_with_options().parse_uci_info(line) is None

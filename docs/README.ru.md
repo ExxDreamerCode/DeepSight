@@ -219,6 +219,24 @@ python -m pytest
 DEEPSIGHT_RUN_ENGINE_TESTS=1 python -m pytest
 ```
 
+### Линтер и форматтер
+
+Стиль кода проверяется [Ruff](https://docs.astral.sh/ruff/)
+
+- `ruff format` — форматирование кода.
+- `ruff check` — линтинг.
+
+Конфигурация — в `pyproject.toml`; 
+
+Локально:
+
+```bash
+pip install -r requirements.txt
+python -m ruff check          # линтинг
+python -m ruff format         # форматирование
+python -m ruff format --check # та же проверка, что запускает CI
+```
+
 [CI](../.github/workflows/ci.yml) запускается на каждый push и pull request — на Linux, Windows и
 macOS: быстрый набор на Python 3.13 и сквозной набор на обоих движках, которые ставит
 `Engines/fetch_engines.py` по пинам из `engines.json`. Релизный workflow вызывает тот же файл,

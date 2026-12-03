@@ -1,10 +1,14 @@
 from __future__ import annotations
+
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional, Sequence, Tuple
+
 import chess
+
 from .expected_points import Score
 from .see import sacrifice_threshold_for_rating
+
 
 class MoveClassification(str, Enum):
     BRILLIANT = "Brilliant"
@@ -21,6 +25,7 @@ class MoveClassification(str, Enum):
 
     def __str__(self) -> str:
         return self.value
+
 
 POSITIVE_LABELS = (
     MoveClassification.BRILLIANT.value,
@@ -39,9 +44,10 @@ NEGATIVE_LABELS = (
     MoveClassification.BLUNDER.value,
 )
 
+
 @dataclass
 class ClassificationConfig:
-    rating: Optional[int] = None
+    rating: int | None = None
 
     best_max_loss: float = 0.0005
     excellent_max_loss: float = 0.02
@@ -54,7 +60,7 @@ class ClassificationConfig:
     great_min_ep: float = 0.10
     great_losing_max_ep: float = 0.25
     great_equal_after_ep: float = 0.45
-    great_equal_band: Tuple[float, float] = (0.35, 0.65)
+    great_equal_band: tuple[float, float] = (0.35, 0.65)
     great_winning_after_ep: float = 0.80
 
     brilliant_max_loss: float = 0.02
@@ -62,7 +68,7 @@ class ClassificationConfig:
     brilliant_not_winning_ep: float = 0.90
     brilliant_not_bad_ep: float = 0.35
 
-    sacrifice_cp: Optional[int] = None
+    sacrifice_cp: int | None = None
 
     endgame_material_points: int = 13
 
@@ -78,26 +84,28 @@ class ClassificationConfig:
             return int(self.sacrifice_cp)
         return sacrifice_threshold_for_rating(self.rating)
 
+
 @dataclass
 class AlternativeLine:
     move: chess.Move
     score: Score
-    ep: Optional[float] = None
-    ep_loss: Optional[float] = None
+    ep: float | None = None
+    ep_loss: float | None = None
     see: int = 0
 
     @property
     def is_sacrifice(self) -> bool:
         return self.see < 0
 
+
 @dataclass
 class ClassificationResult:
     label: str
     reason: str = ""
-    ep_before: Optional[float] = None
-    ep_after: Optional[float] = None
-    ep_loss: Optional[float] = None
-    see: Optional[int] = None
+    ep_before: float | None = None
+    ep_after: float | None = None
+    ep_loss: float | None = None
+    see: int | None = None
     is_sacrifice: bool = False
     is_best: bool = False
     only_good_move: bool = False
@@ -117,8 +125,13 @@ class ClassificationResult:
 
 def is_endgame_position(board: chess.Board, material_points: int = 13) -> bool:
     total = 0
-    for piece_type, points in ((chess.QUEEN, 9), (chess.ROOK, 5),
-                               (chess.KNIGHT, 3), (chess.BISHOP, 3)):
-        total += points * (len(board.pieces(piece_type, chess.WHITE))
-                           + len(board.pieces(piece_type, chess.BLACK)))
+    for piece_type, points in (
+        (chess.QUEEN, 9),
+        (chess.ROOK, 5),
+        (chess.KNIGHT, 3),
+        (chess.BISHOP, 3),
+    ):
+        total += points * (
+            len(board.pieces(piece_type, chess.WHITE)) + len(board.pieces(piece_type, chess.BLACK))
+        )
     return total <= material_points

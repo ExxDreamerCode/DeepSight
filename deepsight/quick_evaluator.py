@@ -1,41 +1,47 @@
 from __future__ import annotations
+
 import time
+
 import chess
-from typing import Optional
-from PyQt6.QtCore import QObject, pyqtSignal, QTimer
+from PyQt6.QtCore import QObject, QTimer, pyqtSignal
+
 from .engine_manager import EngineManager, EngineProtocol
 from .models.game_state import MoveEval
+
 
 class QuickEvaluator(QObject):
     eval_ready = pyqtSignal(object, object, object, str)
     engine_output = pyqtSignal(str)
 
-    def __init__(self, engine_path: str = "",
-                 protocol: EngineProtocol = EngineProtocol.UCI,
-                 movetime_ms: int = 7000):
+    def __init__(
+        self,
+        engine_path: str = "",
+        protocol: EngineProtocol = EngineProtocol.UCI,
+        movetime_ms: int = 7000,
+    ):
         super().__init__()
         self._engine_path = engine_path
         self._protocol = protocol
         self._movetime_ms = movetime_ms
 
-        self._engine: Optional[EngineManager] = None
+        self._engine: EngineManager | None = None
         self._running = False
-        self._timer: Optional[QTimer] = None
+        self._timer: QTimer | None = None
         self._start_time = 0.0
         self._board_turn = chess.WHITE
-        self._fen: Optional[str] = None
+        self._fen: str | None = None
 
         self._generation = 0
         self._running_generation = 0
 
-        self._last_pv: Optional[chess.Move] = None
-        self._last_score_cp: Optional[float] = None
-        self._last_mate: Optional[int] = None
+        self._last_pv: chess.Move | None = None
+        self._last_score_cp: float | None = None
+        self._last_mate: int | None = None
         self._last_depth: int = 0
         self._awaiting_stop = False
-        self._pending_fen: Optional[str] = None
+        self._pending_fen: str | None = None
         self._pending_gen = 0
-        self._pending_board: Optional[chess.Board] = None
+        self._pending_board: chess.Board | None = None
         self._infinite = False
         self._discard_polls: int = 0
 
@@ -70,7 +76,7 @@ class QuickEvaluator(QObject):
         self._generation += 1
         current_gen = self._generation
 
-        board_changed = (self._fen is not None and self._fen != board.fen())
+        board_changed = self._fen is not None and self._fen != board.fen()
         if board_changed:
             self._last_pv = None
             self._last_score_cp = None
@@ -133,7 +139,7 @@ class QuickEvaluator(QObject):
 
         if self._discard_polls > 0:
             self._discard_polls -= 1
-            lines = [l for l in lines if "score mate" in l or "score cp 0" in l]
+            lines = [line for line in lines if "score mate" in line or "score cp 0" in line]
 
         if self._awaiting_stop:
             bestmove_found = False
@@ -161,7 +167,9 @@ class QuickEvaluator(QObject):
             self._stop()
             return
 
-        timeout = not self._infinite and (time.time() - self._start_time > self._movetime_ms / 1000.0 + 0.5)
+        timeout = not self._infinite and (
+            time.time() - self._start_time > self._movetime_ms / 1000.0 + 0.5
+        )
 
         for line in lines:
             self.engine_output.emit(line)
@@ -196,9 +204,9 @@ class QuickEvaluator(QObject):
             if info is None:
                 continue
 
-            score_cp = info.get('score_cp')
-            mate = info.get('mate')
-            depth = info.get('depth', 0)
+            score_cp = info.get("score_cp")
+            mate = info.get("mate")
+            depth = info.get("depth", 0)
 
             if score_cp is not None or mate is not None:
                 if score_cp is not None:
@@ -206,9 +214,9 @@ class QuickEvaluator(QObject):
                 self._last_mate = mate
                 self._last_depth = depth
 
-                if 'pv' in info:
+                if "pv" in info:
                     try:
-                        pv_strs = info['pv'].split()
+                        pv_strs = info["pv"].split()
                         if pv_strs:
                             self._last_pv = chess.Move.from_uci(pv_strs[0])
                     except:
@@ -219,7 +227,7 @@ class QuickEvaluator(QObject):
                     move=pv_to_emit or chess.Move.null(),
                     score_cp=float(score_cp) if score_cp is not None else None,
                     mate=mate,
-                    depth=depth
+                    depth=depth,
                 )
 
                 turn = self._board_turn
@@ -237,7 +245,7 @@ class QuickEvaluator(QObject):
                 move=pv_to_emit or chess.Move.null(),
                 score_cp=self._last_score_cp,
                 mate=self._last_mate,
-                depth=self._last_depth
+                depth=self._last_depth,
             )
             turn = self._board_turn
             fen = self._fen
@@ -286,7 +294,7 @@ class QuickEvaluator(QObject):
         return self._fen is not None and self._fen != board.fen()
 
     def update_settings(self, engine_path: str, protocol: EngineProtocol, movetime_ms: int):
-        needs_restart = (engine_path != self._engine_path or protocol != self._protocol)
+        needs_restart = engine_path != self._engine_path or protocol != self._protocol
         self._engine_path = engine_path
         self._protocol = protocol
         self._movetime_ms = movetime_ms

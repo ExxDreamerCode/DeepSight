@@ -1,23 +1,23 @@
-﻿import sys
-import chess
-import chess.pgn
 import io
 from dataclasses import dataclass, field
-from typing import Optional, List, Dict, Any
+
+import chess
+import chess.pgn
 
 STARTING_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+
 
 @dataclass
 class MoveEval:
     move: chess.Move
-    score_cp: Optional[float] = None
-    mate: Optional[int] = None
-    depth: Optional[int] = None
-    best_line: List[chess.Move] = field(default_factory=list)
+    score_cp: float | None = None
+    mate: int | None = None
+    depth: int | None = None
+    best_line: list[chess.Move] = field(default_factory=list)
     multipv: int = 1
 
     @property
-    def score(self) -> Optional[str]:
+    def score(self) -> str | None:
         if self.mate is not None:
             return f"#{self.mate}"
         if self.score_cp is not None:
@@ -25,7 +25,7 @@ class MoveEval:
         return None
 
     @property
-    def score_num(self) -> Optional[float]:
+    def score_num(self) -> float | None:
         if self.mate is not None:
             if self.mate == 0:
                 return None
@@ -41,11 +41,11 @@ class AnalyzedMove:
     san: str
     player: chess.Color
 
-    eval_before: Optional[MoveEval] = None
+    eval_before: MoveEval | None = None
 
-    eval_after: Optional[MoveEval] = None
+    eval_after: MoveEval | None = None
 
-    best_move: Optional[chess.Move] = None
+    best_move: chess.Move | None = None
 
     classification: str = ""
 
@@ -54,14 +54,14 @@ class AnalyzedMove:
     is_book: bool = False
 
     classification_reason: str = ""
-    ep_loss: Optional[float] = None
-    see: Optional[int] = None
+    ep_loss: float | None = None
+    see: int | None = None
     is_sacrifice: bool = False
-    alternatives: List[MoveEval] = field(default_factory=list)
+    alternatives: list[MoveEval] = field(default_factory=list)
 
     #: Identifies the position and engine settings this move was scored with,
     #: so a later run can tell whether the stored result is still valid.
-    analysis_signature: Optional[str] = None
+    analysis_signature: str | None = None
 
     def has_analysis(self) -> bool:
         return self.classification not in ("", "Unknown")
@@ -73,15 +73,15 @@ class AnalyzedMove:
 @dataclass
 class VariantBranch:
     fork_index: int
-    moves: List[AnalyzedMove]
+    moves: list[AnalyzedMove]
 
 
 class GameState:
     def __init__(self):
         self.board = chess.Board()
-        self.moves: List[AnalyzedMove] = []
-        self.branches: List[VariantBranch] = []
-        self.headers: Dict[str, str] = {}
+        self.moves: list[AnalyzedMove] = []
+        self.branches: list[VariantBranch] = []
+        self.headers: dict[str, str] = {}
         self.current_move_index: int = -1
         self.pgn_string: str = ""
         self._initial_fen: str = STARTING_FEN
@@ -100,11 +100,11 @@ class GameState:
             self.clear()
 
             lines = []
-            for line in pgn_text.strip().split('\n'):
+            for line in pgn_text.strip().split("\n"):
                 line = line.strip()
                 if line:
                     lines.append(line)
-            clean_text = '\n'.join(lines)
+            clean_text = "\n".join(lines)
 
             pgn_io = io.StringIO(clean_text)
             game = chess.pgn.read_game(pgn_io)
@@ -144,12 +144,7 @@ class GameState:
                 except:
                     san = move.uci()
 
-                analyzed = AnalyzedMove(
-                    move_number=move_number,
-                    move=move,
-                    san=san,
-                    player=player
-                )
+                analyzed = AnalyzedMove(move_number=move_number, move=move, san=san, player=player)
                 self.moves.append(analyzed)
                 self.board.push(move)
 
@@ -219,15 +214,15 @@ class GameState:
         return self.current_move_index > -1
 
     @property
-    def current_move(self) -> Optional[AnalyzedMove]:
+    def current_move(self) -> AnalyzedMove | None:
         if 0 <= self.current_move_index < len(self.moves):
             return self.moves[self.current_move_index]
         return None
 
-    def get_branches_for_index(self, move_index: int) -> List[VariantBranch]:
+    def get_branches_for_index(self, move_index: int) -> list[VariantBranch]:
         return [b for b in self.branches if b.fork_index == move_index]
 
-    def make_move(self, move: chess.Move) -> Optional[AnalyzedMove]:
+    def make_move(self, move: chess.Move) -> AnalyzedMove | None:
         if not self.board.is_legal(move):
             return None
 
@@ -239,13 +234,13 @@ class GameState:
                 return br.moves[0]
 
         if idx < len(self.moves) - 1:
-            tail = self.moves[idx + 1:]
+            tail = self.moves[idx + 1 :]
             if tail and not any(
                 b.fork_index == idx and b.moves and b.moves[0].move == tail[0].move
                 for b in self.branches
             ):
                 self.branches.append(VariantBranch(fork_index=idx, moves=list(tail)))
-            del self.moves[idx + 1:]
+            del self.moves[idx + 1 :]
 
         player = self.board.turn
         try:
@@ -253,10 +248,7 @@ class GameState:
         except:
             san = move.uci()
 
-        am = AnalyzedMove(
-            move_number=len(self.moves) + 1,
-            move=move, san=san, player=player
-        )
+        am = AnalyzedMove(move_number=len(self.moves) + 1, move=move, san=san, player=player)
 
         self.moves.append(am)
         self.board.push(move)
@@ -265,7 +257,7 @@ class GameState:
 
     def activate_branch(self, branch: VariantBranch):
         idx = branch.fork_index
-        self.moves = self.moves[:idx + 1] + list(branch.moves)
+        self.moves = self.moves[: idx + 1] + list(branch.moves)
         try:
             self.branches.remove(branch)
         except ValueError:

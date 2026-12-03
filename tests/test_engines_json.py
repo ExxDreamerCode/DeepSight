@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from deepsight.engine_registry import BUILTIN_ENGINES, BUILTIN_ENGINE_VERSIONS
+from deepsight.engine_registry import BUILTIN_ENGINE_VERSIONS, BUILTIN_ENGINES
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "engines"))

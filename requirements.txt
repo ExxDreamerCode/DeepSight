@@ -1,3 +1,6 @@
 PyQt6>=6.5
 python-chess>=1.999
 pytest>=7.0
+
+# Linting and formatting — Python's `cargo clippy` + `cargo fmt`, in one Rust tool:
+ruff>=0.16.5,<0.17

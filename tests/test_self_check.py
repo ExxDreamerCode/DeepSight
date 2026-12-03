@@ -6,8 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from deepsight import __version__
-from deepsight import self_check
+from deepsight import __version__, self_check
 
 ROOT = Path(__file__).resolve().parent.parent
 MISSING = str(Path(ROOT) / "no-such-directory")

@@ -1,10 +1,11 @@
 from __future__ import annotations
-from typing import Optional, List, Tuple, Dict
+
 import chess
+from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QWidget
-from PyQt6.QtCore import Qt, QRectF, QPointF, pyqtSignal, QSize
-from PyQt6.QtGui import QPainter, QColor, QBrush, QPen, QPixmap, QFont
-from .models.game_state import GameState, AnalyzedMove
+
+from .models.game_state import GameState
 
 LIGHT_SQ = QColor(240, 217, 181)
 DARK_SQ = QColor(181, 136, 99)
@@ -45,6 +46,7 @@ PIECE_ORDER = {
     chess.PAWN: 4,
 }
 
+
 class BoardWidget(QWidget):
     move_made = pyqtSignal(chess.Move)
     square_clicked = pyqtSignal(int)
@@ -56,29 +58,29 @@ class BoardWidget(QWidget):
         self._square_size = 60
         self.setMinimumSize(480, 480)
 
-        self._pieces: Dict[str, QPixmap] = {}
-        self._classification_icons: Dict[str, QPixmap] = {}
+        self._pieces: dict[str, QPixmap] = {}
+        self._classification_icons: dict[str, QPixmap] = {}
         self._load_pieces()
         self._load_classification_icons()
 
-        self._selected_square: Optional[int] = None
-        self._legal_moves: List[chess.Move] = []
+        self._selected_square: int | None = None
+        self._legal_moves: list[chess.Move] = []
 
-        self._arrow_from: Optional[int] = None
-        self._arrow_to: Optional[int] = None
+        self._arrow_from: int | None = None
+        self._arrow_to: int | None = None
 
-        self._last_move_squares: List[int] = []
+        self._last_move_squares: list[int] = []
 
         self._drag_active = False
-        self._drag_from: Optional[int] = None
-        self._drag_piece: Optional[chess.Piece] = None
+        self._drag_from: int | None = None
+        self._drag_piece: chess.Piece | None = None
         self._drag_offset = QPointF()
         self._drag_pos = QPointF()
-        self._drag_target: Optional[int] = None
+        self._drag_target: int | None = None
         self._press_pos = QPointF()
 
-        self._classification_square: Optional[int] = None
-        self._classification_label: Optional[str] = None
+        self._classification_square: int | None = None
+        self._classification_label: str | None = None
 
         self.flipped = False
 
@@ -86,12 +88,21 @@ class BoardWidget(QWidget):
 
     def _load_pieces(self):
         from .engine_registry import get_data_path
+
         pieces_dir = get_data_path("images/pieces")
         piece_map = {
-            'K': 'w_K.png', 'Q': 'w_Q.png', 'R': 'w_R.png',
-            'B': 'w_B.png', 'N': 'w_N.png', 'P': 'w_P.png',
-            'k': 'b_k.png', 'q': 'b_q.png', 'r': 'b_r.png',
-            'b': 'b_b.png', 'n': 'b_n.png', 'p': 'b_p.png',
+            "K": "w_K.png",
+            "Q": "w_Q.png",
+            "R": "w_R.png",
+            "B": "w_B.png",
+            "N": "w_N.png",
+            "P": "w_P.png",
+            "k": "b_k.png",
+            "q": "b_q.png",
+            "r": "b_r.png",
+            "b": "b_b.png",
+            "n": "b_n.png",
+            "p": "b_p.png",
         }
 
         for symbol, filename in piece_map.items():
@@ -105,6 +116,7 @@ class BoardWidget(QWidget):
 
     def _load_classification_icons(self):
         from .engine_registry import get_data_path
+
         moves_dir = get_data_path("images/moves")
         icon_map = {
             "Brilliant": "Brilliant.svg",
@@ -129,7 +141,7 @@ class BoardWidget(QWidget):
             except Exception as e:
                 print(f"Failed to load classification icon {filename}: {e}")
 
-    def set_best_move_arrow(self, from_sq: Optional[int], to_sq: Optional[int]):
+    def set_best_move_arrow(self, from_sq: int | None, to_sq: int | None):
         self._arrow_from = from_sq
         self._arrow_to = to_sq
         self.update()
@@ -139,14 +151,14 @@ class BoardWidget(QWidget):
         self._arrow_to = None
         self.update()
 
-    def set_last_move(self, move: Optional[chess.Move]):
+    def set_last_move(self, move: chess.Move | None):
         if move:
             self._last_move_squares = [move.from_square, move.to_square]
         else:
             self._last_move_squares.clear()
         self.update()
 
-    def set_move_classification(self, to_square: Optional[int], label: Optional[str]):
+    def set_move_classification(self, to_square: int | None, label: str | None):
         self._classification_square = to_square
         self._classification_label = label
         self.update()
@@ -156,7 +168,7 @@ class BoardWidget(QWidget):
         self.flipped = not self.flipped
         self.update()
 
-    def square_coords(self, sq: int) -> Tuple[float, float]:
+    def square_coords(self, sq: int) -> tuple[float, float]:
         file = chess.square_file(sq)
         rank = chess.square_rank(sq)
 
@@ -169,7 +181,7 @@ class BoardWidget(QWidget):
 
         return x, y
 
-    def screen_to_square(self, x: float, y: float) -> Optional[int]:
+    def screen_to_square(self, x: float, y: float) -> int | None:
         file = int(x / self._square_size)
         rank = int(y / self._square_size)
 
@@ -209,7 +221,8 @@ class BoardWidget(QWidget):
         if pixmap is None:
             return
         scaled = pixmap.scaled(
-            self._square_size, self._square_size,
+            self._square_size,
+            self._square_size,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation,
         )
@@ -257,21 +270,18 @@ class BoardWidget(QWidget):
             if sq == self._classification_square and self._classification_label:
                 color = CLASSIFICATION_BG.get(self._classification_label, color)
 
-            if (
-                (self._selected_square is not None or self._drag_active)
-                and any(m.to_square == sq for m in self._legal_moves)
+            if (self._selected_square is not None or self._drag_active) and any(
+                m.to_square == sq for m in self._legal_moves
             ):
                 painter.setBrush(QBrush(color))
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.drawRect(rect)
 
                 if self.game_state.board.piece_at(sq):
-
                     painter.setBrush(QBrush(QColor(0, 0, 0, 0)))
                     painter.setPen(QPen(QColor(0, 0, 0, 60), 3))
                     painter.drawEllipse(rect.adjusted(4, 4, -4, -4))
                 else:
-
                     painter.setBrush(QBrush(QColor(0, 0, 0, 60)))
                     painter.setPen(Qt.PenStyle.NoPen)
                     center = rect.center()
@@ -314,7 +324,7 @@ class BoardWidget(QWidget):
         painter.drawRect(0, 0, self._square_size * 8, self._square_size * 8)
         painter.restore()
 
-    def _board_geometry(self) -> Tuple[int, int, int]:
+    def _board_geometry(self) -> tuple[int, int, int]:
         vertical_margin = COORD_MARGIN + CAPTURE_MARGIN
         usable_width = max(8, self.width() - COORD_MARGIN * 2)
         usable_height = max(8, self.height() - vertical_margin * 2)
@@ -329,8 +339,7 @@ class BoardWidget(QWidget):
             return chess.square(7 - col, row)
         return chess.square(col, 7 - row)
 
-    def _draw_coordinates(self, painter: QPainter, board_x: int, board_y: int,
-                          board_size: int):
+    def _draw_coordinates(self, painter: QPainter, board_x: int, board_y: int, board_size: int):
         font = QFont("Segoe UI", 9, QFont.Weight.Bold)
         painter.setFont(font)
         painter.setPen(COORD_COLOR)
@@ -342,12 +351,12 @@ class BoardWidget(QWidget):
             painter.drawText(
                 QRectF(x, board_y - COORD_MARGIN, self._square_size, COORD_MARGIN),
                 Qt.AlignmentFlag.AlignCenter.value,
-                label
+                label,
             )
             painter.drawText(
                 QRectF(x, board_y + board_size, self._square_size, COORD_MARGIN),
                 Qt.AlignmentFlag.AlignCenter.value,
-                label
+                label,
             )
 
         for row in range(8):
@@ -357,38 +366,31 @@ class BoardWidget(QWidget):
             painter.drawText(
                 QRectF(board_x - COORD_MARGIN, y, COORD_MARGIN, self._square_size),
                 Qt.AlignmentFlag.AlignCenter.value,
-                label
+                label,
             )
             painter.drawText(
                 QRectF(board_x + board_size, y, COORD_MARGIN, self._square_size),
                 Qt.AlignmentFlag.AlignCenter.value,
-                label
+                label,
             )
 
-    def _draw_captured_pieces(self, painter: QPainter, board_x: int, board_y: int,
-                              board_size: int):
+    def _draw_captured_pieces(self, painter: QPainter, board_x: int, board_y: int, board_size: int):
         captured = self._captured_pieces_by_side()
         top_side = chess.WHITE if self.flipped else chess.BLACK
         bottom_side = chess.BLACK if self.flipped else chess.WHITE
 
         top_rect = QRectF(
-            board_x,
-            board_y - COORD_MARGIN - CAPTURE_MARGIN,
-            board_size,
-            CAPTURE_MARGIN
+            board_x, board_y - COORD_MARGIN - CAPTURE_MARGIN, board_size, CAPTURE_MARGIN
         )
         bottom_rect = QRectF(
-            board_x,
-            board_y + board_size + COORD_MARGIN,
-            board_size,
-            CAPTURE_MARGIN
+            board_x, board_y + board_size + COORD_MARGIN, board_size, CAPTURE_MARGIN
         )
 
         self._draw_captured_row(painter, top_rect, captured[top_side])
         self._draw_captured_row(painter, bottom_rect, captured[bottom_side])
 
-    def _captured_pieces_by_side(self) -> Dict[chess.Color, List[chess.Piece]]:
-        captured: Dict[chess.Color, List[chess.Piece]] = {
+    def _captured_pieces_by_side(self) -> dict[chess.Color, list[chess.Piece]]:
+        captured: dict[chess.Color, list[chess.Piece]] = {
             chess.WHITE: [],
             chess.BLACK: [],
         }
@@ -425,7 +427,7 @@ class BoardWidget(QWidget):
 
     def _material_balance(self) -> str:
         captured = self._captured_pieces_by_side()
-        
+
         piece_values = {
             chess.PAWN: 1,
             chess.KNIGHT: 3,
@@ -433,26 +435,24 @@ class BoardWidget(QWidget):
             chess.ROOK: 5,
             chess.QUEEN: 9,
         }
-        
+
         white_material = sum(piece_values.get(p.piece_type, 0) for p in captured[chess.WHITE])
         black_material = sum(piece_values.get(p.piece_type, 0) for p in captured[chess.BLACK])
-        
+
         diff = white_material - black_material
-        
+
         if diff > 0:
             return f"+{diff}"
         elif diff < 0:
             return str(diff)
         return "0"
 
-    def _draw_captured_row(self, painter: QPainter, rect: QRectF,
-                           pieces: List[chess.Piece]):
+    def _draw_captured_row(self, painter: QPainter, rect: QRectF, pieces: list[chess.Piece]):
         if not pieces:
             return
 
         pieces = sorted(
-            pieces,
-            key=lambda piece: PIECE_ORDER.get(piece.piece_type, len(PIECE_ORDER))
+            pieces, key=lambda piece: PIECE_ORDER.get(piece.piece_type, len(PIECE_ORDER))
         )
         icon_size = min(CAPTURE_MARGIN - 4, int(rect.width()) // len(pieces))
         icon_size = max(10, icon_size)
@@ -470,22 +470,18 @@ class BoardWidget(QWidget):
                 painter.drawText(
                     QRectF(x, y, icon_size, icon_size),
                     Qt.AlignmentFlag.AlignCenter.value,
-                    piece.symbol()
+                    piece.symbol(),
                 )
             else:
                 scaled = pixmap.scaled(
                     icon_size,
                     icon_size,
                     Qt.AspectRatioMode.KeepAspectRatio,
-                    Qt.TransformationMode.SmoothTransformation
+                    Qt.TransformationMode.SmoothTransformation,
                 )
                 offset_x = (icon_size - scaled.width()) // 2
                 offset_y = (icon_size - scaled.height()) // 2
-                painter.drawPixmap(
-                    int(x + offset_x),
-                    int(y + offset_y),
-                    scaled
-                )
+                painter.drawPixmap(int(x + offset_x), int(y + offset_y), scaled)
             x += icon_size + spacing
 
     def material_label_text(self) -> str:
@@ -509,10 +505,7 @@ class BoardWidget(QWidget):
         x, y = self.square_coords(king_square)
         margin = self._square_size * 0.12
         rect = QRectF(
-            x + margin,
-            y + margin,
-            self._square_size - margin * 2,
-            self._square_size - margin * 2
+            x + margin, y + margin, self._square_size - margin * 2, self._square_size - margin * 2
         )
 
         painter.setBrush(QBrush(fill))
@@ -542,7 +535,8 @@ class BoardWidget(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         scaled = pixmap.scaled(
-            icon_size, icon_size,
+            icon_size,
+            icon_size,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation,
         )
@@ -567,12 +561,24 @@ class BoardWidget(QWidget):
         p1 = QPointF(cx1, cy1)
         p2 = QPointF(cx2, cy2)
 
-        painter.setPen(QPen(ARROW_BORDER, self._square_size * 0.25,
-                           Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.setPen(
+            QPen(
+                ARROW_BORDER,
+                self._square_size * 0.25,
+                Qt.PenStyle.SolidLine,
+                Qt.PenCapStyle.RoundCap,
+            )
+        )
         painter.drawLine(p1, p2)
 
-        painter.setPen(QPen(ARROW_COLOR, self._square_size * 0.15,
-                           Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.setPen(
+            QPen(
+                ARROW_COLOR,
+                self._square_size * 0.15,
+                Qt.PenStyle.SolidLine,
+                Qt.PenCapStyle.RoundCap,
+            )
+        )
         painter.drawLine(p1, p2)
 
     def mousePressEvent(self, event):
@@ -603,8 +609,7 @@ class BoardWidget(QWidget):
             self._drag_piece = piece
             self._selected_square = None
             self._legal_moves = [
-                m for m in self.game_state.board.legal_moves
-                if m.from_square == sq
+                m for m in self.game_state.board.legal_moves if m.from_square == sq
             ]
             start_x, start_y = self.square_coords(sq)
             self._drag_offset = QPointF(x - start_x, y - start_y)
@@ -638,9 +643,9 @@ class BoardWidget(QWidget):
         sq = self.screen_to_square(x, y)
 
         was_drag = self._drag_active
-        dragged_far = was_drag and (
-            release_pos - self._press_pos
-        ).manhattanLength() > DRAG_THRESHOLD
+        dragged_far = (
+            was_drag and (release_pos - self._press_pos).manhattanLength() > DRAG_THRESHOLD
+        )
         from_sq = self._drag_from
 
         self._end_drag()
@@ -658,8 +663,7 @@ class BoardWidget(QWidget):
             if piece is not None and piece.color == self.game_state.board.turn:
                 self._selected_square = sq
                 self._legal_moves = [
-                    m for m in self.game_state.board.legal_moves
-                    if m.from_square == sq
+                    m for m in self.game_state.board.legal_moves if m.from_square == sq
                 ]
                 self.square_clicked.emit(sq)
             else:

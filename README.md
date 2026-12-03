@@ -219,6 +219,24 @@ because it requires one of the engines in `Engines/`:
 DEEPSIGHT_RUN_ENGINE_TESTS=1 python -m pytest
 ```
 
+### Linting and formatting
+
+Code style is enforced with [Ruff](https://docs.astral.sh/ruff/)
+
+- `ruff format` — code formatting.
+- `ruff check` — linting.
+
+Configuration lives in `pyproject.toml`; 
+
+Locally:
+
+```bash
+pip install -r requirements.txt
+python -m ruff check          # lint
+python -m ruff format         # format
+python -m ruff format --check # same check CI runs
+```
+
 [CI](.github/workflows/ci.yml) runs on every push and pull request, on Linux, Windows and macOS:
 the fast suite on Python 3.13, and the end-to-end suite with both engines, fetched through
 `Engines/fetch_engines.py` from the pins in `engines.json`. The release workflow calls the same

@@ -1,9 +1,9 @@
 from __future__ import annotations
-from typing import Optional
-import chess
+
+from PyQt6.QtCore import QRectF, Qt
+from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import QWidget
-from PyQt6.QtCore import Qt, QRectF
-from PyQt6.QtGui import QPainter, QColor, QBrush, QPen, QFont, QLinearGradient
+
 
 class EvalBar(QWidget):
     def __init__(self, parent=None):
@@ -11,17 +11,15 @@ class EvalBar(QWidget):
         self.setFixedWidth(52)
         self.setMinimumHeight(200)
 
-        self._score: Optional[float] = None
-        self._mate: Optional[int] = None
+        self._score: float | None = None
+        self._mate: int | None = None
         self._depth: int = 0
 
         self.white_color = QColor(240, 240, 240)
         self.black_color = QColor(40, 40, 40)
         self.arrow_color = QColor(180, 180, 180)
 
-    def set_eval(self, score_cp: Optional[float] = None, mate: Optional[int] = None,
-                 depth: int = 0):
-
+    def set_eval(self, score_cp: float | None = None, mate: int | None = None, depth: int = 0):
         if mate is not None:
             self._mate = mate
             self._score = None
@@ -48,7 +46,6 @@ class EvalBar(QWidget):
         if self._score is None:
             return 0.5
 
-        import math
         prob = 1.0 / (1.0 + 10.0 ** (-self._score / 2.5))
         return max(0.0, min(1.0, prob))
 
@@ -73,12 +70,7 @@ class EvalBar(QWidget):
         white_height = int(bar_rect.height() * white_percent)
 
         if white_height > 0:
-            white_rect = QRectF(
-                bar_rect.x(),
-                bar_rect.y(),
-                bar_rect.width(),
-                white_height
-            )
+            white_rect = QRectF(bar_rect.x(), bar_rect.y(), bar_rect.width(), white_height)
             painter.setBrush(QBrush(self.white_color))
             painter.setPen(Qt.PenStyle.NoPen)
 
@@ -91,7 +83,7 @@ class EvalBar(QWidget):
                 int(bar_rect.x()),
                 int(bar_rect.y() + white_height),
                 int(bar_rect.x() + bar_rect.width()),
-                int(bar_rect.y() + white_height)
+                int(bar_rect.y() + white_height),
             )
 
         if has_text:
@@ -102,8 +94,9 @@ class EvalBar(QWidget):
 
         if eval_text:
             text_rect = QRectF(3, h - text_area_height + 5, w - 6, 19)
-            font = self._fitted_font(painter, QFont("Segoe UI", 10, QFont.Weight.Bold),
-                                     eval_text, int(text_rect.width()))
+            font = self._fitted_font(
+                painter, QFont("Segoe UI", 10, QFont.Weight.Bold), eval_text, int(text_rect.width())
+            )
             painter.setFont(font)
             painter.setPen(QColor(245, 245, 245))
             painter.drawText(text_rect, Qt.AlignmentFlag.AlignCenter.value, eval_text)
@@ -111,8 +104,9 @@ class EvalBar(QWidget):
         if self._depth > 0:
             depth_text = f"d={self._depth}"
             depth_rect = QRectF(3, h - text_area_height + 24, w - 6, 15)
-            font = self._fitted_font(painter, QFont("Segoe UI", 8), depth_text,
-                                     int(depth_rect.width()))
+            font = self._fitted_font(
+                painter, QFont("Segoe UI", 8), depth_text, int(depth_rect.width())
+            )
             painter.setFont(font)
             painter.setPen(QColor(190, 190, 190))
             painter.drawText(depth_rect, Qt.AlignmentFlag.AlignCenter.value, depth_text)
@@ -142,12 +136,12 @@ class EvalBar(QWidget):
 
     def _round_top_rect(self, rect: QRectF, radius: float):
         from PyQt6.QtGui import QPainterPath
+
         path = QPainterPath()
         path.moveTo(rect.x(), rect.y() + radius)
         path.arcTo(rect.x(), rect.y(), radius * 2, radius * 2, 180, -90)
         path.lineTo(rect.x() + rect.width() - radius, rect.y())
-        path.arcTo(rect.x() + rect.width() - radius * 2, rect.y(),
-                   radius * 2, radius * 2, 90, -90)
+        path.arcTo(rect.x() + rect.width() - radius * 2, rect.y(), radius * 2, radius * 2, 90, -90)
         path.lineTo(rect.x() + rect.width(), rect.y() + rect.height())
         path.lineTo(rect.x(), rect.y() + rect.height())
         path.closeSubpath()

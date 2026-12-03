@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import os
-from typing import Optional, Dict
-from PyQt6.QtMultimedia import QSoundEffect
+
 from PyQt6.QtCore import QUrl
+from PyQt6.QtMultimedia import QSoundEffect
+
 from .engine_registry import get_data_path
 
 
@@ -20,7 +21,7 @@ class SoundManager:
     def __init__(self) -> None:
         self._enabled: bool = True
         self._volume: float = 0.5
-        self._effects: Dict[str, QSoundEffect] = {}
+        self._effects: dict[str, QSoundEffect] = {}
         self._load_sounds()
 
     def _load_sounds(self) -> None:
@@ -53,8 +54,14 @@ class SoundManager:
         effect.stop()
         effect.play()
 
-    def play_move(self, *, capture: bool = False, check: bool = False,
-                  checkmate: bool = False, castle: bool = False) -> None:
+    def play_move(
+        self,
+        *,
+        capture: bool = False,
+        check: bool = False,
+        checkmate: bool = False,
+        castle: bool = False,
+    ) -> None:
         if checkmate:
             self.play("checkmate")
         elif check:

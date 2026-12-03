@@ -76,26 +76,27 @@ def test_material_given_up_is_never_negative():
     assert material_given_up(board, chess.Move.from_uci("e1e5")) == 0
 
 
-@pytest.mark.parametrize("rating,threshold", [
-    (None, SACRIFICE_THRESHOLD_DEFAULT),
-    (800, SACRIFICE_THRESHOLD_BEGINNER),
-    (1500, SACRIFICE_THRESHOLD_DEFAULT),
-    (2300, SACRIFICE_THRESHOLD_ADVANCED),
-])
+@pytest.mark.parametrize(
+    "rating,threshold",
+    [
+        (None, SACRIFICE_THRESHOLD_DEFAULT),
+        (800, SACRIFICE_THRESHOLD_BEGINNER),
+        (1500, SACRIFICE_THRESHOLD_DEFAULT),
+        (2300, SACRIFICE_THRESHOLD_ADVANCED),
+    ],
+)
 def test_threshold_follows_rating(rating, threshold):
     assert sacrifice_threshold_for_rating(rating) == threshold
 
 
 def test_is_sacrifice_respects_the_threshold():
-    exchange_sac = (chess.Board("4k3/8/3p4/4n3/8/8/8/4R1K1 w - - 0 1"),
-                    chess.Move.from_uci("e1e5"))
+    exchange_sac = (chess.Board("4k3/8/3p4/4n3/8/8/8/4R1K1 w - - 0 1"), chess.Move.from_uci("e1e5"))
 
     board, move = exchange_sac
     assert is_sacrifice(board, move, threshold=100)
     assert not is_sacrifice(board, move, threshold=300)
 
-    pawn_sac = (chess.Board("4k3/8/3p4/8/8/5N2/8/6K1 w - - 0 1"),
-                chess.Move.from_uci("f3e5"))
+    pawn_sac = (chess.Board("4k3/8/3p4/8/8/5N2/8/6K1 w - - 0 1"), chess.Move.from_uci("f3e5"))
     assert is_sacrifice(*pawn_sac, threshold=320)
 
 

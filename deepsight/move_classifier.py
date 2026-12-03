@@ -1,10 +1,13 @@
 from __future__ import annotations
+
 import glob
 import os
-from typing import List, Optional, Sequence, Set
+from collections.abc import Sequence
+
 import chess
 import chess.pgn
 import chess.polyglot
+
 from .classification_types import (
     AlternativeLine,
     ClassificationConfig,
@@ -15,11 +18,12 @@ from .classification_types import (
 from .expected_points import Score, expected_points_loss
 from .see import static_exchange_evaluation
 
+
 class BookChecker:
     def __init__(self, books_dir: str = "books"):
         self.books_dir = books_dir
-        self.book_moves: Set[str] = set()
-        self._polyglot_readers: List[chess.polyglot.MemoryMappedReader] = []
+        self.book_moves: set[str] = set()
+        self._polyglot_readers: list[chess.polyglot.MemoryMappedReader] = []
         self._loaded = False
 
     def load_books(self) -> int:
@@ -72,7 +76,7 @@ class BookChecker:
     def _load_pgn_book(self, filepath: str) -> int:
         count = 0
         try:
-            with open(filepath, "r", encoding="utf-8", errors="ignore") as handle:
+            with open(filepath, encoding="utf-8", errors="ignore") as handle:
                 while True:
                     try:
                         game = chess.pgn.read_game(handle)
@@ -99,7 +103,7 @@ class BookChecker:
     def _load_text_book(self, filepath: str) -> int:
         count = 0
         try:
-            with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+            with open(filepath, encoding="utf-8", errors="ignore") as f:
                 for line in f:
                     line = line.strip()
                     if not line or line.startswith("#") or line.startswith("//"):
@@ -131,36 +135,43 @@ class BookChecker:
 
 
 class MoveClassifier:
-    def __init__(self, book_checker: Optional[BookChecker] = None,
-                 config: Optional[ClassificationConfig] = None):
+    def __init__(
+        self, book_checker: BookChecker | None = None, config: ClassificationConfig | None = None
+    ):
         self.book_checker = book_checker if book_checker is not None else BookChecker()
         self.config = config or ClassificationConfig()
 
-    def classify(self, board_before: chess.Board,
-                 played_move: chess.Move,
-                 best_move: Optional[chess.Move] = None,
-                 eval_before=None,
-                 eval_after=None,
-                 alternatives: Optional[Sequence] = None,
-                 prev_player_ep: Optional[float] = None,
-                 depth: int = 0) -> ClassificationResult:
+    def classify(
+        self,
+        board_before: chess.Board,
+        played_move: chess.Move,
+        best_move: chess.Move | None = None,
+        eval_before=None,
+        eval_after=None,
+        alternatives: Sequence | None = None,
+        prev_player_ep: float | None = None,
+        depth: int = 0,
+    ) -> ClassificationResult:
         config = self.config
         score_before = Score.coerce(eval_before)
         score_after = Score.coerce(eval_after)
 
-        ep_before = (score_before.expected_points(config.rating)
-                     if score_before is not None else None)
-        ep_after = (score_after.expected_points_for_other_side(config.rating)
-                    if score_after is not None else None)
+        ep_before = (
+            score_before.expected_points(config.rating) if score_before is not None else None
+        )
+        ep_after = (
+            score_after.expected_points_for_other_side(config.rating)
+            if score_after is not None
+            else None
+        )
         ep_loss = expected_points_loss(ep_before, ep_after)
 
-        is_best = (best_move is not None
-                   and played_move.uci() == best_move.uci())
+        is_best = best_move is not None and played_move.uci() == best_move.uci()
 
         lines = self._prepare_alternatives(board_before, alternatives, ep_before)
         only_good_move = self._is_only_good_move(lines)
 
-        see_value: Optional[int] = None
+        see_value: int | None = None
         is_sacrifice = False
         if played_move in board_before.legal_moves:
             see_value = static_exchange_evaluation(board_before, played_move)
@@ -192,31 +203,41 @@ class MoveClassifier:
             if is_best:
                 return self._finish(result, MoveClassification.BEST, "engine's top move")
             if best_move is None:
-                return self._finish(result, MoveClassification.EXCELLENT,
-                                    "no engine evaluation available")
-            return self._finish(result, MoveClassification.GOOD,
-                                "no engine evaluation available")
+                return self._finish(
+                    result, MoveClassification.EXCELLENT, "no engine evaluation available"
+                )
+            return self._finish(result, MoveClassification.GOOD, "no engine evaluation available")
 
         if self._is_brilliant(board_before, result, lines):
-            return self._finish(result, MoveClassification.BRILLIANT,
-                                self._brilliant_reason(board_before, lines))
+            return self._finish(
+                result, MoveClassification.BRILLIANT, self._brilliant_reason(board_before, lines)
+            )
 
         if self._is_great(result, lines, prev_player_ep):
-            return self._finish(result, MoveClassification.GREAT,
-                                self._great_reason(result, only_good_move,
-                                                   prev_player_ep))
+            return self._finish(
+                result,
+                MoveClassification.GREAT,
+                self._great_reason(result, only_good_move, prev_player_ep),
+            )
 
         if self._is_miss(score_before, score_after, result):
-            reason = ("missed a forced mate" if score_before.is_winning_mate
-                      else "missed a winning continuation")
+            reason = (
+                "missed a forced mate"
+                if score_before.is_winning_mate
+                else "missed a winning continuation"
+            )
             return self._finish(result, MoveClassification.MISS, reason)
 
-        return self._finish(result, MoveClassification(self._band(ep_loss)),
-                            f"lost {ep_loss:.3f} expected points")
+        return self._finish(
+            result, MoveClassification(self._band(ep_loss)), f"lost {ep_loss:.3f} expected points"
+        )
 
-    def _is_brilliant(self, board_before: chess.Board,
-                      result: ClassificationResult,
-                      lines: Sequence[AlternativeLine]) -> bool:
+    def _is_brilliant(
+        self,
+        board_before: chess.Board,
+        result: ClassificationResult,
+        lines: Sequence[AlternativeLine],
+    ) -> bool:
         config = self.config
 
         if not result.is_sacrifice or result.ep_loss is None:
@@ -228,17 +249,21 @@ class MoveClassifier:
         if not lines:
             return False
 
-        safe_alternatives = [line for line in lines
-                             if not line.is_sacrifice
-                             and line.ep_loss is not None
-                             and line.ep_loss <= config.safe_alternative_max_loss]
+        safe_alternatives = [
+            line
+            for line in lines
+            if not line.is_sacrifice
+            and line.ep_loss is not None
+            and line.ep_loss <= config.safe_alternative_max_loss
+        ]
 
         if is_endgame_position(board_before, config.endgame_material_points):
             if safe_alternatives:
                 return False
-            if not all(line.ep_loss is not None
-                       and line.ep_loss >= config.only_good_move_min_loss
-                       for line in lines):
+            if not all(
+                line.ep_loss is not None and line.ep_loss >= config.only_good_move_min_loss
+                for line in lines
+            ):
                 return False
         else:
             if not safe_alternatives:
@@ -251,66 +276,77 @@ class MoveClassifier:
 
         return True
 
-    def _brilliant_reason(self, board_before: chess.Board,
-                          lines: Sequence[AlternativeLine]) -> str:
+    def _brilliant_reason(self, board_before: chess.Board, lines: Sequence[AlternativeLine]) -> str:
         if is_endgame_position(board_before, self.config.endgame_material_points):
             return "sound sacrifice and the only good move"
         return "sound sacrifice with a safe alternative on the board"
 
-    def _is_great(self, result: ClassificationResult,
-                  lines: Sequence[AlternativeLine],
-                  prev_player_ep: Optional[float]) -> bool:
+    def _is_great(
+        self,
+        result: ClassificationResult,
+        lines: Sequence[AlternativeLine],
+        prev_player_ep: float | None,
+    ) -> bool:
         config = self.config
 
         if result.ep_loss is None or result.ep_loss > config.great_max_loss:
             return False
 
-        if (result.only_good_move
-                and result.ep_before is not None
-                and result.ep_before >= config.great_min_ep):
+        if (
+            result.only_good_move
+            and result.ep_before is not None
+            and result.ep_before >= config.great_min_ep
+        ):
             return True
 
         if prev_player_ep is None or result.ep_after is None:
             return False
 
-        if (prev_player_ep <= config.great_losing_max_ep
-                and result.ep_after >= config.great_equal_after_ep):
+        if (
+            prev_player_ep <= config.great_losing_max_ep
+            and result.ep_after >= config.great_equal_after_ep
+        ):
             return True
 
         low, high = config.great_equal_band
-        if (low <= prev_player_ep <= high
-                and result.ep_after >= config.great_winning_after_ep):
+        if low <= prev_player_ep <= high and result.ep_after >= config.great_winning_after_ep:
             return True
 
         return False
 
-    def _great_reason(self, result: ClassificationResult, only_good_move: bool,
-                      prev_player_ep: Optional[float]) -> str:
+    def _great_reason(
+        self, result: ClassificationResult, only_good_move: bool, prev_player_ep: float | None
+    ) -> str:
         config = self.config
-        if (only_good_move and result.ep_before is not None
-                and result.ep_before >= config.great_min_ep):
+        if (
+            only_good_move
+            and result.ep_before is not None
+            and result.ep_before >= config.great_min_ep
+        ):
             return "only good move in the position"
         if prev_player_ep is not None and prev_player_ep <= config.great_losing_max_ep:
             return "turned a losing position into an equal one"
         return "turned an equal position into a winning one"
 
-    def _is_miss(self, score_before: Optional[Score],
-                 score_after: Optional[Score],
-                 result: ClassificationResult) -> bool:
+    def _is_miss(
+        self, score_before: Score | None, score_after: Score | None, result: ClassificationResult
+    ) -> bool:
         config = self.config
         if result.ep_loss is None:
             return False
 
-        if (score_before is not None and score_before.is_winning_mate
-                and score_after is not None):
+        if score_before is not None and score_before.is_winning_mate and score_after is not None:
             still_mating = score_after.is_mate and score_after.mate <= 0
             if not still_mating:
                 return True
 
-        if (result.ep_before is not None and result.ep_after is not None
-                and result.ep_before >= config.miss_winning_ep
-                and result.ep_after <= config.miss_result_ep
-                and result.ep_loss >= config.miss_min_loss):
+        if (
+            result.ep_before is not None
+            and result.ep_after is not None
+            and result.ep_before >= config.miss_winning_ep
+            and result.ep_after <= config.miss_result_ep
+            and result.ep_loss >= config.miss_min_loss
+        ):
             return True
 
         return False
@@ -329,10 +365,10 @@ class MoveClassifier:
             return MoveClassification.MISTAKE.value
         return MoveClassification.BLUNDER.value
 
-    def _prepare_alternatives(self, board_before: chess.Board,
-                              alternatives: Optional[Sequence],
-                              ep_before: Optional[float]) -> List[AlternativeLine]:
-        lines: List[AlternativeLine] = []
+    def _prepare_alternatives(
+        self, board_before: chess.Board, alternatives: Sequence | None, ep_before: float | None
+    ) -> list[AlternativeLine]:
+        lines: list[AlternativeLine] = []
         for raw in alternatives or ():
             line = self._coerce_alternative(board_before, raw)
             if line is None:
@@ -342,8 +378,7 @@ class MoveClassifier:
             lines.append(line)
         return lines
 
-    def _coerce_alternative(self, board_before: chess.Board,
-                            raw) -> Optional[AlternativeLine]:
+    def _coerce_alternative(self, board_before: chess.Board, raw) -> AlternativeLine | None:
         if raw is None:
             return None
 
@@ -370,9 +405,10 @@ class MoveClassifier:
     def _is_only_good_move(self, lines: Sequence[AlternativeLine]) -> bool:
         if not lines:
             return False
-        return all(line.ep_loss is not None
-                   and line.ep_loss >= self.config.only_good_move_min_loss
-                   for line in lines)
+        return all(
+            line.ep_loss is not None and line.ep_loss >= self.config.only_good_move_min_loss
+            for line in lines
+        )
 
     def _is_book(self, board_before: chess.Board, played_move: chess.Move) -> bool:
         if self.book_checker is None:
@@ -398,8 +434,9 @@ class MoveClassifier:
         return board.is_checkmate()
 
     @staticmethod
-    def _finish(result: ClassificationResult, label: MoveClassification,
-                reason: str) -> ClassificationResult:
+    def _finish(
+        result: ClassificationResult, label: MoveClassification, reason: str
+    ) -> ClassificationResult:
         result.label = label.value if isinstance(label, MoveClassification) else str(label)
         result.reason = reason
         return result

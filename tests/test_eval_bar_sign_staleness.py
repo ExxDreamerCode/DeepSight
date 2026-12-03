@@ -1,17 +1,22 @@
 from __future__ import annotations
+
+import time
+
 import chess
 import pytest
-import time
+
 from deepsight.models.game_state import MoveEval
 
 WHITE_TO_MOVE = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 BLACK_TO_MOVE = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+
 
 @pytest.fixture
 def app():
     QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     yield app
+
 
 @pytest.fixture
 def window(app):
@@ -21,6 +26,7 @@ def window(app):
     yield win
     win.close()
     app.processEvents()
+
 
 def _ev(score_cp=None, mate=None, depth=5):
     return MoveEval(move=chess.Move.null(), score_cp=score_cp, mate=mate, depth=depth)
@@ -83,6 +89,7 @@ def test_quick_eval_stale_fen_is_ignored(window, app):
 class _FakeEngine:
     def __init__(self):
         from deepsight.engine_manager import EngineManager
+
         self._real = EngineManager("dummy-engine")
         self.stdout_buffer: list[str] = []
         self.written: list[str] = []
@@ -96,9 +103,9 @@ class _FakeEngine:
         return self._real.parse_uci_info(line)
 
 
-def _make_qe(app) -> "QuickEvaluator":
-    from deepsight.quick_evaluator import QuickEvaluator
+def _make_qe(app) -> QuickEvaluator:  # noqa: F821 — QuickEvaluator is imported lazily below
     from deepsight.engine_manager import EngineProtocol
+    from deepsight.quick_evaluator import QuickEvaluator
 
     qe = QuickEvaluator("dummy-engine", EngineProtocol.UCI, movetime_ms=1000)
     qe._engine = _FakeEngine()
@@ -120,7 +127,10 @@ def test_quick_eval_mate_in_one_from_first_burst_after_position_change(app):
     received = []
     qe.eval_ready.connect(lambda ev, bm, side, fen: received.append((ev.mate, ev.depth)))
 
-    qe._engine.stdout_buffer = ["info depth 1 score mate 1 pv h5f7", "info depth 2 score mate 1 pv h5f7"]
+    qe._engine.stdout_buffer = [
+        "info depth 1 score mate 1 pv h5f7",
+        "info depth 2 score mate 1 pv h5f7",
+    ]
     qe._poll()
     app.processEvents()
 
@@ -162,6 +172,7 @@ def test_quick_eval_applies_output_every_poll(app):
     app.processEvents()
     assert received == [100, 200, 75]
 
+
 def test_quick_eval_shows_stalemate_cp_zero_after_position_change(app):
     qe = _make_qe(app)
     qe._discard_polls = 1
@@ -179,9 +190,7 @@ def test_quick_eval_shows_stalemate_cp_zero_after_position_change(app):
     qe._poll()
     app.processEvents()
 
-    assert emitted == [
-        (0.0, None, 1, chess.Move.from_uci("b6f2"))
-    ]
+    assert emitted == [(0.0, None, 1, chess.Move.from_uci("b6f2"))]
 
 
 def test_eval_bar_zero_score_has_no_minus_sign(window, app):
@@ -207,5 +216,6 @@ def test_engine_switch_signals_re_evaluation_of_current_position(window, app):
     combo.setCurrentIndex(target)
     app.processEvents()
 
-    assert emitted, "switching the engine must request a quick re-evaluation of the current position"
-
+    assert emitted, (
+        "switching the engine must request a quick re-evaluation of the current position"
+    )
