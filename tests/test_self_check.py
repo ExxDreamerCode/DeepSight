@@ -66,8 +66,8 @@ def test_the_summary_names_the_version_and_the_engines():
     summary = self_check.summarize(report)
 
     assert f"DeepSight {__version__}" in summary
-    assert "ember 1.3.1" in summary
-    assert "stockfish 18" in summary
+    assert "ember 1.4.0" in summary
+    assert "stockfish 19" in summary
 
 
 def test_a_written_report_is_readable_json(tmp_path):

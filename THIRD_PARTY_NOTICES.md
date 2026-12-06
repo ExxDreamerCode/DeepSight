@@ -8,13 +8,13 @@ classification, covered in the last section.
 
 ## Stockfish
 
-- **Version:** Stockfish 18 (`sf_18`)
+- **Version:** Stockfish 19 (`sf_19`)
 - **Where the binaries come from:** the official release
-  https://github.com/official-stockfish/Stockfish/releases/tag/sf_18, which publishes builds for
+  https://github.com/official-stockfish/Stockfish/releases/tag/sf_19, which publishes builds for
   Windows and macOS and for Linux on x86-64
 - **Where the Linux on Arm binary comes from:** Stockfish publishes no build for that platform, so
-  DeepSight compiles the upstream source at commit `cb3d4ee9b47d0c5aae855b12379378ea1439675c`
-  (tag `sf_18`) with `ARCH=armv8`, without patches of its own
+  DeepSight compiles the upstream source at commit `edb0d9db6731067ec50ce619ff372b463bc4dd5d`
+  (tag `sf_19`) with `ARCH=armv8`, without patches of its own
 - **What pins them:** `engines.json` records, for every platform DeepSight ships, which asset or
   which commit each engine comes from and the SHA-256 of the archive or the binary. The downloader,
   the CI and the release workflow all read that one file
@@ -29,13 +29,13 @@ together.
 
 ## Ember
 
-- **Version:** 1.3.1 (revision `9e015493`), the same on every platform
+- **Version:** 1.4.0 (revision `75061529`), the same on every platform
 - **Where the binaries come from:** the release
-  https://github.com/ExxDreamerCode/Ember/releases/tag/V1.3.1, which publishes
-  `ember-1.3.1-9e015493-linux-amd64`, `-linux-arm64`, `-macos-amd64`, `-macos-arm64`,
+  https://github.com/ExxDreamerCode/Ember/releases/tag/V1.4.0, which publishes
+  `ember-1.4.0-75061529-linux-amd64`, `-linux-arm64`, `-macos-amd64`, `-macos-arm64`,
   `-windows-amd64` and `-windows-arm64`; `engines.json` records which one each platform takes and
   its SHA-256
-- **Installed as:** `Engines/ember-1.3.1.exe` on Windows, `Engines/ember-1.3.1` on Linux and macOS
+- **Installed as:** `engines/ember-1.4.0.exe` on Windows, `engines/ember-1.4.0` on Linux and macOS
 - **Source:** https://github.com/ExxDreamerCode/Ember
 - **License:** MIT - full text in [LICENSE](LICENSE)
 - **Copyright:** D.r.e.A.m.e.R and the Ember contributors

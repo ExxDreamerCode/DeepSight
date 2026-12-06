@@ -38,8 +38,6 @@ def version_numbers(version):
 
 
 def engine_files(prefix):
-    """Engines are installed as ember-1.3.1.exe or stockfish, so match the prefix instead of a
-    fixed name that would have to be bumped along with the version."""
     if not os.path.isdir(engines_dir):
         return []
     return sorted(

@@ -167,8 +167,8 @@ DEEPSIGHT_ONEDIR=1 DEEPSIGHT_REQUIRE_ENGINES=1 DEEPSIGHT_UPX=0 pyinstaller deeps
 
 | Движок | Версия | Сборки под Unix | Сборки под Windows | Протокол | Лицензия |
 |--------|--------|-----------------|--------------------|----------|----------|
-| **Ember** | 1.3.1 | `Engines/ember-1.3.1` | `Engines/ember-1.3.1.exe` | UCI | MIT (наш) |
-| **Stockfish** | 18 | `Engines/stockfish` | `Engines/stockfish-windows-x86-64.exe`, на Arm — `Engines/stockfish.exe` | UCI | GPL-3.0-or-later — см. [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
+| **Ember** | 1.4.0 | `Engines/ember-1.4.0` | `Engines/ember-1.4.0.exe` | UCI | MIT (наш) |
+| **Stockfish** | 19 | `Engines/stockfish` | `Engines/stockfish-windows-x86-64.exe`, на Arm — `Engines/stockfish.exe` | UCI | GPL-3.0-or-later — см. [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
 
 Движки не коммитятся в репозиторий. Их поставляют релизы и Nix-сборка, а из исходников их ставит `Engines/fetch_engines.py` — те, что подходят текущей машине. Какой бинарник из какого релиза, под каким именем и с какой контрольной суммой — записано один раз в `engines.json`, который читают и загрузчик, и CI, и релизный workflow: поэтому релиз не может увезти движок, который разработчик не проверял. Оба движка названы по версии, из которой они взяты, поэтому по папке видно, какая версия установлена; имена без версии (`ember.exe`, `ember`) тоже принимаются.
 
@@ -262,6 +262,6 @@ About и релизный workflow читают её оттуда, а тест �
 
 Собственный код DeepSight распространяется под лицензией MIT. Подробнее — в файле [../LICENSE](../LICENSE).
 
-На встроенные движки она не распространяется: Ember — наш и тоже MIT; Stockfish 18 — GPL-3.0-or-later. Оба являются отдельными программами, запускаются своими процессами и общаются по UCI, поэтому каждый сохраняет свою лицензию — см. [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+На встроенные движки она не распространяется: Ember — наш и тоже MIT; Stockfish 19 — GPL-3.0-or-later. Оба являются отдельными программами, запускаются своими процессами и общаются по UCI, поэтому каждый сохраняет свою лицензию — см. [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
 Python-зависимости тоже сторонние и сохраняют свои лицензии: [python-chess](https://github.com/niklasf/python-chess) — GPL-3.0-or-later, PyQt6 — GPL-3.0-only (у Riverbank есть и коммерческая лицензия на него).

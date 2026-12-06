@@ -113,10 +113,10 @@ def _zip(path, member, content):
 
 def test_a_member_is_taken_out_of_a_tarball(tmp_path):
     archive = tmp_path / "engine.tar.gz"
-    _tarball(archive, "ember-1.3.1-9e015493-linux-amd64/ember", b"linux engine")
-    installed = tmp_path / "out" / "ember-1.3.1"
+    _tarball(archive, "ember-1.4.0-75061529-linux-amd64/ember", b"linux engine")
+    installed = tmp_path / "out" / "ember-1.4.0"
 
-    fetch_engines.extract_member(archive, "ember-1.3.1-9e015493-linux-amd64/ember", installed)
+    fetch_engines.extract_member(archive, "ember-1.4.0-75061529-linux-amd64/ember", installed)
 
     assert installed.read_bytes() == b"linux engine"
     if os.name != "nt":
@@ -125,8 +125,8 @@ def test_a_member_is_taken_out_of_a_tarball(tmp_path):
 
 def test_a_member_is_found_by_its_name_inside_a_folder(tmp_path):
     archive = tmp_path / "engine.zip"
-    _zip(archive, "ember-1.3.1-9e015493-windows-arm64/ember.exe", b"arm64 engine")
-    installed = tmp_path / "out" / "ember-1.3.1.exe"
+    _zip(archive, "ember-1.4.0-75061529-windows-arm64/ember.exe", b"arm64 engine")
+    installed = tmp_path / "out" / "ember-1.4.0.exe"
 
     fetch_engines.extract_member(archive, "ember.exe", installed)
 
@@ -153,7 +153,7 @@ def test_a_hash_that_does_not_match_installs_nothing(tmp_path, monkeypatch):
         "url": "https://example.invalid/engine.tar.gz",
         "member": "ember",
         "sha256": hashlib.sha256(b"something else").hexdigest(),
-        "install_as": "Engines/ember-1.3.1",
+        "install_as": "Engines/ember-1.4.0",
     }
 
     def fake_download(url, destination):
@@ -191,7 +191,7 @@ def test_the_build_is_pinned_to_a_tag_and_a_commit(pins):
     build = stockfish["build"]
 
     assert stockfish["install_as"] == "engines/stockfish"
-    assert build["tag"] == "sf_18"
+    assert build["tag"] == "sf_19"
     assert build["make"] == "profile-build"
     assert build["arch"] == "armv8"
     assert build["repo"].endswith("Stockfish.git")
@@ -209,7 +209,7 @@ def test_a_built_engine_is_installed_where_install_as_says(tmp_path, monkeypatch
 
     entry = {
         "install_as": "Engines/stockfish",
-        "build": {"repo": "https://example.invalid/Stockfish.git", "tag": "sf_18", "arch": "armv8"},
+        "build": {"repo": "https://example.invalid/Stockfish.git", "tag": "sf_19", "arch": "armv8"},
     }
 
     installed = fetch_engines.fetch_engine("stockfish", entry, tmp_path, jobs=1)
@@ -229,12 +229,12 @@ def test_an_engine_is_downloaded_checked_and_installed(tmp_path, monkeypatch):
         "asset": "engine.tar.gz",
         "member": "engine/ember",
         "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-        "install_as": "Engines/ember-1.3.1",
+        "install_as": "Engines/ember-1.4.0",
     }
 
     installed = fetch_engines.fetch_engine("ember", pin, workdir, jobs=1)
 
-    assert installed == tmp_path / "Engines" / "ember-1.3.1"
+    assert installed == tmp_path / "Engines" / "ember-1.4.0"
     assert installed.read_bytes() == b"a real engine"
 
 

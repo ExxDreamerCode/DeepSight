@@ -167,8 +167,8 @@ The builds are not code signed, because there is no paid certificate behind them
 
 | Engine | Version | Unix builds | Windows builds | Protocol | License |
 |--------|---------|-------------|----------------|----------|---------|
-| **Ember** | 1.3.1 | `Engines/ember-1.3.1` | `Engines/ember-1.3.1.exe` | UCI | MIT (ours) |
-| **Stockfish** | 18 | `Engines/stockfish` | `Engines/stockfish-windows-x86-64.exe`, or `Engines/stockfish.exe` on Arm | UCI | GPL-3.0-or-later - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| **Ember** | 1.4.0 | `Engines/ember-1.4.0` | `Engines/ember-1.4.0.exe` | UCI | MIT (ours) |
+| **Stockfish** | 19 | `Engines/stockfish` | `Engines/stockfish-windows-x86-64.exe`, or `Engines/stockfish.exe` on Arm | UCI | GPL-3.0-or-later - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
 
 Engines are not committed to the repository. The releases and the Nix build ship them, and from source `Engines/fetch_engines.py` installs the ones matching the current machine. Which binary comes from which release, under which name and with which digest, is recorded once in `engines.json`, which the downloader, the CI and the release workflow all read — so a release cannot ship an engine that a developer never tested. Both engines are named after the version they come from, so the folder says which one you have; a plain `ember.exe` or `ember` is accepted as well.
 
@@ -263,6 +263,6 @@ pre-release.
 
 DeepSight's own code is distributed under the MIT license. See [LICENSE](LICENSE) for details.
 
-That license covers this application and not the engines shipped with it. Ember is ours and MIT as well; Stockfish 18 is GPL-3.0-or-later. Both are separate programs, started as their own processes and spoken to over UCI, so each keeps its own license - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+That license covers this application and not the engines shipped with it. Ember is ours and MIT as well; Stockfish 19 is GPL-3.0-or-later. Both are separate programs, started as their own processes and spoken to over UCI, so each keeps its own license - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The Python dependencies are third-party too and keep their own licenses: [python-chess](https://github.com/niklasf/python-chess) is GPL-3.0-or-later and PyQt6 is GPL-3.0-only (Riverbank also sells a commercial license for it).

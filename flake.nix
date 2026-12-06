@@ -34,10 +34,10 @@
           };
 
           # Bumping any of these pins means updating THIRD_PARTY_NOTICES.md.
-          emberVersion = "1.3.1";
-          emberRev = "9e015493";
+          emberVersion = "1.4.0";
+          emberRev = "75061529";
           emberAsset = "ember-${emberVersion}-${emberRev}-linux-amd64";
-          stockfishRelease = "sf_18";
+          stockfishRelease = "sf_19";
 
           pythonEnv = pkgs.python3.withPackages (ps: [
             ps.pyqt6
@@ -45,15 +45,15 @@
           ]);
 
           stockfishLinux = pkgs.fetchurl {
-            url = "https://github.com/official-stockfish/Stockfish/releases/download/${stockfishRelease}/stockfish-ubuntu-x86-64.tar";
-            hash = "sha256-XG84sCpNpfP/52PyfabD50Puvv2StQyzZhYjuWaWrf8=";
+            url = "https://github.com/official-stockfish/Stockfish/releases/download/${stockfishRelease}/stockfish-linux-x86-64-universal.tar.gz";
+            hash = "sha256-ne/A1OVdScZabQQvPlcaOfzqSZrebb50G1O4xl4DYR8=";
           };
 
           # Like Stockfish, Ember comes from its own release rather than being built here, so the
           # version, the revision in the asset name and the hash are the only things to bump.
           emberLinux = pkgs.fetchurl {
             url = "https://github.com/ExxDreamerCode/Ember/releases/download/V${emberVersion}/${emberAsset}.tar.gz";
-            hash = "sha256-fFcTGVTkcrGVvr6pKP+uAq8i/pZsa6IH247HomPdjdE=";
+            hash = "sha256-uKrBgj/5Vaq1N8Uf4muy3I/zitpUJLBUvaEPW2LMnwI=";
           };
 
           nativeEngines = pkgs.runCommand "deepsight-engines-${version}"
@@ -65,7 +65,7 @@
               tar -xf ${emberLinux}
               cp ${emberAsset}/ember "$out/Engines/ember-${emberVersion}"
               tar -xf ${stockfishLinux}
-              cp stockfish/stockfish-ubuntu-x86-64 "$out/Engines/stockfish"
+              cp stockfish/stockfish-linux-x86-64-universal "$out/Engines/stockfish"
               chmod 0755 "$out"/Engines/*
             '';
 
