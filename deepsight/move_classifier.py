@@ -249,10 +249,11 @@ class MoveClassifier:
         if not lines:
             return False
 
+        sacrifice_threshold = config.sacrifice_threshold()
         safe_alternatives = [
             line
             for line in lines
-            if not line.is_sacrifice
+            if line.see > -sacrifice_threshold
             and line.ep_loss is not None
             and line.ep_loss <= config.safe_alternative_max_loss
         ]

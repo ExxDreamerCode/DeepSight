@@ -91,10 +91,10 @@ class EngineManager:
                 time.sleep(0.05)
                 self._send("quit")
                 self.process.wait(timeout=2.0)
-            except:
+            except Exception:
                 try:
                     self.process.kill()
-                except:
+                except Exception:
                     pass
             self.process = None
         self._ready = False
@@ -216,7 +216,7 @@ class EngineManager:
                 try:
                     self.process.stdin.write((command + "\n").encode("utf-8"))
                     self.process.stdin.flush()
-                except:
+                except Exception:
                     pass
 
     def _read_output(self):
@@ -229,7 +229,7 @@ class EngineManager:
                 if line:
                     with self._lock:
                         self.stdout_buffer.append(line)
-            except:
+            except Exception:
                 break
 
     def _wait_for(self, keyword: str, timeout: float = 5.0) -> bool:

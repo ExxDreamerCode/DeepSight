@@ -489,14 +489,14 @@ class MainWindow(QMainWindow):
             if m in self.game_state.board.legal_moves:
                 self._make_move(m)
                 return
-        except:
+        except Exception:
             pass
         try:
             m = self.game_state.board.parse_san(s)
             if m in self.game_state.board.legal_moves:
                 self._make_move(m)
                 return
-        except:
+        except Exception:
             pass
         QMessageBox.warning(self, "Error", f"Invalid move: {s}")
 
@@ -596,7 +596,8 @@ class MainWindow(QMainWindow):
         self.input_panel.set_analysis_running(True)
 
         self._debug(
-            f"Starting analysis: engine={ep}, protocol={pr.value}, moves={len(self.game_state.moves)}"
+            f"Starting analysis: engine={ep}, protocol={pr.value}, "
+            f"moves={len(self.game_state.moves)}"
         )
 
         self._stop_quick_eval(hard=True)
@@ -632,7 +633,7 @@ class MainWindow(QMainWindow):
         if self.analysis:
             try:
                 self.analysis.stop()
-            except:
+            except Exception:
                 pass
             for s in (
                 "move_analyzed",
@@ -644,7 +645,7 @@ class MainWindow(QMainWindow):
             ):
                 try:
                     getattr(self.analysis, s).disconnect()
-                except:
+                except Exception:
                     pass
             self.analysis = None
         self.progress_bar.setVisible(False)
@@ -766,13 +767,13 @@ class MainWindow(QMainWindow):
             if hard:
                 try:
                     self.quick_eval.stop()
-                except:
+                except Exception:
                     pass
                 self.quick_eval = None
             else:
                 try:
                     self.quick_eval.stop_analysis_only()
-                except:
+                except Exception:
                     pass
 
     def _on_analysis_progress(self, cur: int, total: int):

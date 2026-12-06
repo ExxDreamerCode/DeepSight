@@ -111,7 +111,7 @@ class AnalysisEngine(QObject):
         self._stop_event.set()
         try:
             self.engine.stop_analysis()
-        except:
+        except Exception:
             pass
         time.sleep(0.1)
         self.engine.stop()
@@ -121,7 +121,7 @@ class AnalysisEngine(QObject):
             self._paused = True
             try:
                 self.engine.stop_analysis()
-            except:
+            except Exception:
                 pass
 
     def resume(self):
@@ -135,7 +135,7 @@ class AnalysisEngine(QObject):
         player = not self.game_state.board.turn
         try:
             san = self.game_state.board.san(move)
-        except:
+        except Exception:
             san = move.uci()
 
         analyzed = AnalyzedMove(
@@ -150,7 +150,7 @@ class AnalysisEngine(QObject):
     def _restart_live(self):
         try:
             self.engine.stop_analysis()
-        except:
+        except Exception:
             pass
         time.sleep(0.05)
         self.engine.set_position(self.game_state.board)
@@ -199,7 +199,7 @@ class AnalysisEngine(QObject):
                 try:
                     move = chess.Move.from_uci(parts[1])
                     return (None, move, True)
-                except:
+                except Exception:
                     pass
             return (None, None, True)
 
@@ -218,7 +218,7 @@ class AnalysisEngine(QObject):
                     pv_moves.append(chess.Move.from_uci(m_str))
                 if pv_moves:
                     best_move = pv_moves[0]
-            except:
+            except Exception:
                 pass
 
         score_cp = info.get("score_cp")

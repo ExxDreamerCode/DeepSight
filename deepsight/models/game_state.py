@@ -144,7 +144,7 @@ class GameState:
 
                 try:
                     san = self.board.san(move)
-                except:
+                except Exception:
                     san = move.uci()
 
                 analyzed = AnalyzedMove(move_number=move_number, move=move, san=san, player=player)
@@ -286,7 +286,7 @@ class GameState:
         player = self.board.turn
         try:
             san = self.board.san(move)
-        except:
+        except Exception:
             san = move.uci()
 
         am = AnalyzedMove(move_number=len(self.moves) + 1, move=move, san=san, player=player)

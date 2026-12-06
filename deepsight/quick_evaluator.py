@@ -239,7 +239,7 @@ class QuickEvaluator(QObject):
                     try:
                         bm = chess.Move.from_uci(parts[1])
                         self._last_pv = bm
-                    except:
+                    except Exception:
                         pass
                 self._emit_final()
                 if self._infinite:
@@ -249,7 +249,7 @@ class QuickEvaluator(QObject):
                             self._engine.stop_analysis()
                             self._engine.get_output()
                             self._launch_search(board, self._generation, infinite=True)
-                        except:
+                        except Exception:
                             self._stop()
                     return
                 else:
@@ -275,7 +275,7 @@ class QuickEvaluator(QObject):
                         pv_strs = info["pv"].split()
                         if pv_strs:
                             self._last_pv = chess.Move.from_uci(pv_strs[0])
-                    except:
+                    except Exception:
                         pass
 
                 pv_to_emit = self._last_pv
@@ -320,7 +320,7 @@ class QuickEvaluator(QObject):
             if self._engine:
                 self._engine.stop_analysis()
                 self._engine.get_output()
-        except:
+        except Exception:
             pass
 
     def _stop(self):
@@ -337,7 +337,7 @@ class QuickEvaluator(QObject):
             if self._engine:
                 self._engine.stop_analysis()
                 self._engine.get_output()
-        except:
+        except Exception:
             pass
 
     def stop(self):
@@ -370,6 +370,6 @@ class QuickEvaluator(QObject):
             try:
                 self._engine.stop_analysis()
                 self._engine.get_output()
-            except:
+            except Exception:
                 pass
         self._fen = None

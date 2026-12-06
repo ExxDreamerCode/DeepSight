@@ -16,7 +16,7 @@ from deepsight.engine_registry import BUILTIN_ENGINE_VERSIONS, BUILTIN_ENGINES
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "engines"))
 
-import fetch_engines
+import fetch_engines  # noqa: E402  (import after sys.path.insert is intentional)
 
 
 @pytest.fixture(scope="module")

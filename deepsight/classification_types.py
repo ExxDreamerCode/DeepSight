@@ -93,10 +93,6 @@ class AlternativeLine:
     ep_loss: float | None = None
     see: int = 0
 
-    @property
-    def is_sacrifice(self) -> bool:
-        return self.see < 0
-
 
 @dataclass
 class ClassificationResult:

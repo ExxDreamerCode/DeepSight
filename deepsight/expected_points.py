@@ -60,7 +60,7 @@ class Score:
     def is_losing_mate(self) -> bool:
         return self.mate is not None and self.mate <= 0
 
-    def negated(self) -> "Score":
+    def negated(self) -> Score:
         if self.mate is not None:
             return Score(mate=-self.mate)
         if self.cp is not None:
@@ -79,25 +79,25 @@ class Score:
         return None if ep is None else 1.0 - ep
 
     @classmethod
-    def from_cp(cls, cp: float | None) -> "Score" | None:
+    def from_cp(cls, cp: float | None) -> Score | None:
         if cp is None:
             return None
         return cls(cp=int(round(cp)))
 
     @classmethod
-    def from_pawns(cls, pawns: float | None) -> "Score" | None:
+    def from_pawns(cls, pawns: float | None) -> Score | None:
         if pawns is None:
             return None
         return cls(cp=int(round(pawns * 100.0)))
 
     @classmethod
-    def from_move_eval(cls, eval_data) -> "Score" | None:
+    def from_move_eval(cls, eval_data) -> Score | None:
         if eval_data is None:
             return None
         return cls(cp=getattr(eval_data, "score_cp", None), mate=getattr(eval_data, "mate", None))
 
     @classmethod
-    def coerce(cls, value) -> "Score" | None:
+    def coerce(cls, value) -> Score | None:
         if value is None or isinstance(value, Score):
             return value
         if isinstance(value, bool):

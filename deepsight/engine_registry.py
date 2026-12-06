@@ -49,7 +49,7 @@ def _cleanup():
     if _temp_dir and os.path.isdir(_temp_dir):
         try:
             shutil.rmtree(_temp_dir, ignore_errors=True)
-        except:
+        except Exception:
             pass
     _temp_dir = None
     _extracted.clear()

@@ -128,7 +128,8 @@ class InputPanel(QWidget):
         self.fen_input = QLineEdit()
         self.fen_input.setPlaceholderText("Enter FEN...")
         self.fen_input.setStyleSheet(
-            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 4px;"
+            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444;"
+            "border-radius: 4px; padding: 4px;"
         )
         fen_layout.addWidget(self.fen_input)
         self.btn_load_fen = QPushButton("Set Position")
@@ -141,7 +142,8 @@ class InputPanel(QWidget):
         self.move_input_field = QLineEdit()
         self.move_input_field.setPlaceholderText("e.g., e2e4 or e4")
         self.move_input_field.setStyleSheet(
-            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 4px;"
+            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444;"
+            "border-radius: 4px; padding: 4px;"
         )
         move_layout.addWidget(self.move_input_field)
         self.btn_send_move = QPushButton("Make Move")
@@ -161,7 +163,8 @@ class InputPanel(QWidget):
         self.time_spin.setValue(1.0)
         self.time_spin.setSuffix(" sec")
         self.time_spin.setStyleSheet(
-            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 1px;"
+            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444;"
+            "border-radius: 4px; padding: 1px;"
         )
         time_layout.addRow("Time/move:", self.time_spin)
         analysis_layout.addLayout(time_layout)
@@ -173,7 +176,8 @@ class InputPanel(QWidget):
         self.depth_spin.setValue(0)
         self.depth_spin.setSpecialValueText("Auto")
         self.depth_spin.setStyleSheet(
-            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 1px;"
+            "background-color: #1a1a1a; color: #ddd; border: 1px solid #444;"
+            "border-radius: 4px; padding: 1px;"
         )
         depth_layout.addRow("Depth:", self.depth_spin)
         analysis_layout.addLayout(depth_layout)
@@ -198,7 +202,8 @@ class InputPanel(QWidget):
         self.btn_start.clicked.connect(lambda: self._ui_click_and(self._start_analysis))
         self.btn_start.setMinimumHeight(BUTTON_HEIGHT)
         self.btn_start.setStyleSheet("""
-            QPushButton { background-color: #2a6e3f; color: #fff; padding: 4px 8px; border-radius: 4px; }
+            QPushButton { background-color: #2a6e3f; color: #fff; padding: 4px 8px;
+                          border-radius: 4px; }
             QPushButton:hover { background-color: #3a8e5f; }
             QPushButton:disabled { background-color: #333; color: #666; }
         """)
@@ -209,7 +214,8 @@ class InputPanel(QWidget):
         self.btn_stop.setEnabled(False)
         self.btn_stop.setMinimumHeight(BUTTON_HEIGHT)
         self.btn_stop.setStyleSheet("""
-            QPushButton { background-color: #8b3a3a; color: #fff; padding: 4px 8px; border-radius: 4px; }
+            QPushButton { background-color: #8b3a3a; color: #fff; padding: 4px 8px;
+                          border-radius: 4px; }
             QPushButton:hover { background-color: #b54a4a; }
             QPushButton:disabled { background-color: #333; color: #666; }
         """)
@@ -218,7 +224,8 @@ class InputPanel(QWidget):
         self.btn_flip = QPushButton("Flip")
         self.btn_flip.setMinimumHeight(BUTTON_HEIGHT)
         self.btn_flip.setStyleSheet("""
-            QPushButton { background-color: #3a3a5a; color: #ddd; padding: 4px 8px; border-radius: 4px; }
+            QPushButton { background-color: #3a3a5a; color: #ddd; padding: 4px 8px;
+                          border-radius: 4px; }
             QPushButton:hover { background-color: #5a5a8a; }
         """)
         self.btn_flip.clicked.connect(lambda: self._ui_click_and(self._flip_board))
@@ -229,11 +236,15 @@ class InputPanel(QWidget):
 
         self.setStyleSheet("""
             QLabel, QCheckBox, QRadioButton { color: #ddd; }
-            QGroupBox { color: #ccc; border: 1px solid #444; border-radius: 4px; margin-top: 8px; padding: 8px; }
-            QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top center; padding: 0 8px; }
-            QPushButton { background-color: #333; color: #ccc; border: 1px solid #555; border-radius: 4px; padding: 4px 8px; }
+            QGroupBox { color: #ccc; border: 1px solid #444; border-radius: 4px;
+                        margin-top: 8px; padding: 8px; }
+            QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top center;
+                               padding: 0 8px; }
+            QPushButton { background-color: #333; color: #ccc; border: 1px solid #555;
+                          border-radius: 4px; padding: 4px 8px; }
             QPushButton:hover { background-color: #444; }
-            QComboBox { background-color: #1a1a1a; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 2px; }
+            QComboBox { background-color: #1a1a1a; color: #ddd; border: 1px solid #444;
+                        border-radius: 4px; padding: 2px; }
         """)
 
         layout.addStretch()
