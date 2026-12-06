@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 import time
 
 import chess
@@ -44,12 +45,30 @@ class QuickEvaluator(QObject):
         self._pending_board: chess.Board | None = None
         self._infinite = False
         self._discard_polls: int = 0
+        self._start_done = threading.Event()
+        self._start_ok = False
+        self._start_managed = False
 
     def ensure_started(self) -> bool:
         if self._engine is not None and self._engine._ready:
             return True
+        if self._engine is not None:
+            if not self._start_done.is_set():
+                return False
+            if not self._start_ok:
+                return False
         self._engine = EngineManager(self._engine_path, self._protocol)
-        return self._engine.start()
+        self._start_done.clear()
+        self._start_ok = False
+        self._start_managed = True
+        threading.Thread(target=self._start_engine_thread, daemon=True).start()
+        return False
+
+    def _start_engine_thread(self) -> None:
+        try:
+            self._start_ok = self._engine.start()
+        finally:
+            self._start_done.set()
 
     def _launch_search(self, board: chess.Board, gen: int, infinite: bool = False):
         if not self.ensure_started():
@@ -69,9 +88,22 @@ class QuickEvaluator(QObject):
         self._infinite = infinite
         self._start_time = time.time()
 
+    def _ensure_poll_timer(self) -> None:
+        if self._timer is None:
+            self._timer = QTimer()
+            self._timer.timeout.connect(self._poll)
+        self._timer.start(50)
+
     def evaluate(self, board: chess.Board):
-        if not self.ensure_started():
-            return
+        ready = self._engine is not None and self._engine._ready
+        if not ready:
+            if not self.ensure_started():
+                if self._engine is not None and not self._start_done.is_set():
+                    self._pending_board = board
+                    self._pending_fen = board.fen()
+                    self._pending_gen = self._generation + 1
+                    self._ensure_poll_timer()
+                return
 
         self._generation += 1
         current_gen = self._generation
@@ -113,8 +145,15 @@ class QuickEvaluator(QObject):
         self._timer.start(50)
 
     def evaluate_infinite(self, board: chess.Board):
-        if not self.ensure_started():
-            return
+        ready = self._engine is not None and self._engine._ready
+        if not ready:
+            if not self.ensure_started():
+                if self._engine is not None and not self._start_done.is_set():
+                    self._pending_board = board
+                    self._pending_fen = board.fen()
+                    self._pending_gen = self._generation + 1
+                    self._ensure_poll_timer()
+                return
 
         self._generation += 1
         current_gen = self._generation
@@ -133,6 +172,23 @@ class QuickEvaluator(QObject):
     def _poll(self):
         if self._engine is None:
             self._stop()
+            return
+
+        if self._start_managed and not self._start_done.is_set():
+            return
+
+        if self._start_managed and not self._engine._ready:
+            self._stop()
+            return
+
+        if not self._running and self._pending_board is not None:
+            board = self._pending_board
+            gen = self._pending_gen
+            self._pending_board = None
+            self._pending_fen = None
+            self._pending_gen = 0
+            self._generation = gen
+            self._launch_search(board, gen, infinite=self._infinite)
             return
 
         lines = self._engine.get_output()

@@ -1,7 +1,9 @@
 import os
+import threading
+import time
 
 import chess
-from PyQt6.QtCore import QMutex, QMutexLocker, Qt, QTimer
+from PyQt6.QtCore import QMutex, QMutexLocker, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QIcon, QKeyEvent
 from PyQt6.QtWidgets import (
     QDialog,
@@ -51,6 +53,8 @@ class EngineOutputDialog(QDialog):
 
 
 class MainWindow(QMainWindow):
+    _debug_log_signal = pyqtSignal(str)
+
     def __init__(self):
         super().__init__()
         self.setWindowTitle("DeepSight - Chess Analyzer")
@@ -69,6 +73,9 @@ class MainWindow(QMainWindow):
         self.analysis: AnalysisEngine | None = None
         self._skip_live = False
         self._debug_dialog = EngineOutputDialog(self)
+        self._debug_log_signal.connect(
+            self._debug_dialog.append, Qt.ConnectionType.QueuedConnection
+        )
         self.quick_eval: QuickEvaluator | None = None
         self._last_live_eval: MoveEval | None = None
         self._last_live_best_move: chess.Move | None = None
@@ -76,6 +83,7 @@ class MainWindow(QMainWindow):
         self._eval_mutex = QMutex()
         self._quick_eval_pending = False
         self._quick_eval_timer: QTimer | None = None
+        self._last_ui_paint: float = 0.0
         self.sound_manager = SoundManager()
 
         self._setup_ui()
@@ -336,9 +344,15 @@ class MainWindow(QMainWindow):
             self.status_label.setText("Start position")
 
     def _ui_click_and(self, func):
-        """Play UI click sound, then call func."""
         self.sound_manager.play_ui_click()
         func()
+
+    def _ready_to_paint(self) -> bool:
+        now = time.monotonic()
+        if now - self._last_ui_paint < 0.1:
+            return False
+        self._last_ui_paint = now
+        return True
 
     def keyPressEvent(self, event: QKeyEvent):
         if event.key() == Qt.Key.Key_Left:
@@ -366,25 +380,39 @@ class MainWindow(QMainWindow):
             self._debug("No engine path available")
             return
         self._debug(f"Testing engine: {ep} ({pr.value})")
+        thread = threading.Thread(target=self._test_engine_worker, args=(ep, pr), daemon=True)
+        thread.start()
+
+    def _debug_log(self, text: str):
+        self._debug_log_signal.emit(text)
+
+    def _test_engine_worker(self, ep: str, pr) -> None:
         from .engine_manager import EngineManager
 
         eng = EngineManager(ep, pr)
         ok = eng.start()
-        self._debug(f"Engine start: {ok}")
+        self._debug_log(f"Engine start: {ok}")
         if not ok:
             return
-        self._debug(f"Engine reports: {eng.name}")
+        self._debug_log(f"Engine reports: {eng.name}")
         eng.set_position_from_moves([])
         eng.start_analysis(movetime=2000)
-        import time
-
-        time.sleep(2.5)
+        deadline = time.monotonic() + 2.5
+        while time.monotonic() < deadline:
+            lines = eng.get_output()
+            for line in lines:
+                self._debug_log(f"  {line}")
+                if line.startswith("bestmove"):
+                    break
+            if lines and lines[-1].startswith("bestmove"):
+                break
+            time.sleep(0.05)
         eng.stop_analysis()
         eng.stop()
         lines = eng.get_output()
-        self._debug(f"Engine output ({len(lines)} lines):")
+        self._debug_log(f"Engine output ({len(lines)} lines):")
         for line in lines:
-            self._debug(f"  {line}")
+            self._debug_log(f"  {line}")
 
     def _on_pgn_loaded(self, text: str):
         self._stop_analysis()
@@ -711,8 +739,9 @@ class MainWindow(QMainWindow):
             if mate is not None:
                 mate = -mate
 
-        self.eval_bar.set_eval(score_cp=score_cp, mate=mate, depth=ev.depth or 0)
-        self._set_best_move_arrow(bm)
+        if self._ready_to_paint():
+            self.eval_bar.set_eval(score_cp=score_cp, mate=mate, depth=ev.depth or 0)
+            self._set_best_move_arrow(bm)
 
         if score_cp is not None:
             display = f"{score_cp / 100.0:+.2f}"
@@ -818,16 +847,17 @@ class MainWindow(QMainWindow):
             if mate is not None:
                 mate = -mate
 
-        self.eval_bar.set_eval(score_cp=score_cp, mate=mate, depth=ev.depth or 0)
-        self._set_best_move_arrow(bm)
+        if self._ready_to_paint():
+            self.eval_bar.set_eval(score_cp=score_cp, mate=mate, depth=ev.depth or 0)
+            self._set_best_move_arrow(bm)
 
-        if score_cp is not None:
-            display = f"{score_cp / 100.0:+.2f}"
-        elif ev.mate is not None:
-            display = f"#{ev.mate}"
-        else:
-            display = "?"
-        self.status_label.setText(f"Analysis: {display} (depth={ev.depth})")
+            if score_cp is not None:
+                display = f"{score_cp / 100.0:+.2f}"
+            elif ev.mate is not None:
+                display = f"#{ev.mate}"
+            else:
+                display = "?"
+            self.status_label.setText(f"Analysis: {display} (depth={ev.depth})")
 
     def _set_best_move_arrow(self, best_move: chess.Move | None):
         if best_move is None or best_move not in self.game_state.board.legal_moves:

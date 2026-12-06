@@ -82,6 +82,8 @@ class GameState:
         self.pgn_string: str = ""
         self._initial_fen: str = STARTING_FEN
         self.chess960: bool = False
+        self._content_version: int = 0
+        self._position_cache: dict[int, chess.Board] = {}
 
     def clear(self):
         self._initial_fen = STARTING_FEN
@@ -92,6 +94,8 @@ class GameState:
         self.headers.clear()
         self.current_move_index = -1
         self.pgn_string = ""
+        self._content_version += 1
+        self._position_cache.clear()
 
     def load_pgn(self, pgn_text: str) -> bool:
         try:
@@ -152,6 +156,7 @@ class GameState:
 
             self.board = self.get_position_at(-1)
             self.current_move_index = -1
+            self._content_version += 1
 
             return True
 
@@ -182,11 +187,34 @@ class GameState:
         return chess.Board(chess960=self.chess960)
 
     def get_position_at(self, move_index: int) -> chess.Board:
+        if move_index < 0 or not self.moves:
+            return self._board_at(-1)
+
+        cached = self._position_cache.get(move_index)
+        if cached is not None:
+            return cached.copy()
+
+        base_index = -1
+        board = self._board_at(-1)
+        for cached_index in sorted(self._position_cache):
+            if -1 <= cached_index < move_index:
+                base_index = cached_index
+                board = self._position_cache[cached_index].copy()
+
+        for i in range(base_index + 1, move_index + 1):
+            if i < len(self.moves):
+                board.push(self.moves[i].move)
+
+        self._position_cache[move_index] = board.copy()
+        if len(self._position_cache) > 512:
+            self._position_cache.clear()
+        return self._position_cache[move_index].copy()
+
+    def _board_at(self, move_index: int) -> chess.Board:
         board = self._new_board()
         board.set_fen(self._initial_fen)
         if move_index < 0 or not self.moves:
             return board
-
         for i in range(move_index + 1):
             if i < len(self.moves):
                 board.push(self.moves[i].move)
@@ -252,6 +280,9 @@ class GameState:
                 self.branches.append(VariantBranch(fork_index=idx, moves=list(tail)))
             del self.moves[idx + 1 :]
 
+        self._content_version += 1
+        self._position_cache.clear()
+
         player = self.board.turn
         try:
             san = self.board.san(move)
@@ -268,6 +299,8 @@ class GameState:
     def activate_branch(self, branch: VariantBranch):
         idx = branch.fork_index
         self.moves = self.moves[: idx + 1] + list(branch.moves)
+        self._content_version += 1
+        self._position_cache.clear()
         try:
             self.branches.remove(branch)
         except ValueError:

@@ -241,7 +241,6 @@ class InputPanel(QWidget):
         self._update_engine_status()
 
     def _ui_click_and(self, func):
-        """Play UI click sound, then call func."""
         if self.sound_manager:
             self.sound_manager.play_ui_click()
         func()

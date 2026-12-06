@@ -215,6 +215,7 @@ class MoveListPanel(QScrollArea):
         self.game_state = game_state
         self._rows: list[MoveRow] = []
         self._selected_index: int = -1
+        self._row_by_index: dict[int, MoveRow] = {}
 
         outer = QWidget(self)
         outer_layout = QVBoxLayout(outer)
@@ -271,6 +272,7 @@ class MoveListPanel(QScrollArea):
             self.layout.removeWidget(row)
             row.deleteLater()
         self._rows.clear()
+        self._row_by_index.clear()
 
         moves = self.game_state.moves
         if not moves:
@@ -300,6 +302,9 @@ class MoveListPanel(QScrollArea):
         for row in self._rows:
             if isinstance(row, MoveRow):
                 row.cell_clicked.connect(self._on_cell_clicked)
+                self._row_by_index[row.white_cell.move_index] = row
+                if row.black_cell.move_index >= 0:
+                    self._row_by_index[row.black_cell.move_index] = row
             self.layout.insertWidget(self.layout.count() - 1, row)
 
     def _update_back_button(self):
@@ -311,30 +316,31 @@ class MoveListPanel(QScrollArea):
             return
         self.select_move(move_index, emit_signal=True)
 
-    def select_move(self, move_index: int, emit_signal: bool = False, scroll: bool = False):
-        if move_index < 0:
-            self._selected_index = -1
-            for row in self._rows:
-                if isinstance(row, MoveRow):
-                    row.select_cell(-1)
-            return
-
-        if move_index >= len(self.game_state.moves):
-            return
-        self._selected_index = move_index
-
+    def _deselect_all_rows(self) -> None:
         for row in self._rows:
             if isinstance(row, MoveRow):
                 row.select_cell(-1)
 
-        for row in self._rows:
-            if isinstance(row, MoveRow):
-                if row.white_cell.move_index == move_index:
-                    row.select_cell(move_index)
-                    break
-                if row.black_cell.move_index == move_index:
-                    row.select_cell(move_index)
-                    break
+    def select_move(self, move_index: int, emit_signal: bool = False, scroll: bool = False):
+        if move_index < 0:
+            self._deselect_all_rows()
+            self._selected_index = -1
+            return
+
+        if move_index >= len(self.game_state.moves):
+            return
+
+        previous = self._selected_index
+        self._selected_index = move_index
+
+        if previous != move_index and previous >= 0:
+            previous_row = self._row_by_index.get(previous)
+            if previous_row is not None:
+                previous_row.select_cell(-1)
+
+        row = self._row_by_index.get(move_index)
+        if row is not None:
+            row.select_cell(move_index)
 
         if scroll:
             self.scroll_to_move(move_index)
@@ -392,6 +398,9 @@ class MoveListPanel(QScrollArea):
             self.layout.removeWidget(row)
             row.deleteLater()
             self._rows[row_index] = replacement
+            self._row_by_index[white_index] = replacement
+            if black_index >= 0:
+                self._row_by_index[black_index] = replacement
             self.layout.insertWidget(layout_index, replacement)
             self._restore_scroll_position(scroll_pos)
             return

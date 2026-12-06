@@ -84,6 +84,11 @@ class BoardWidget(QWidget):
 
         self.flipped = False
 
+        self._piece_pixmap_cache: dict[tuple[str, int], QPixmap] = {}
+        self._captured_cache: dict[
+            tuple[int, int], tuple[list[chess.Piece], list[chess.Piece]]
+        ] = {}
+
         self.setMouseTracking(True)
 
     def _load_pieces(self):
@@ -216,16 +221,26 @@ class BoardWidget(QWidget):
             return True
         return False
 
-    def _draw_piece(self, painter: QPainter, symbol: str, x: float, y: float) -> None:
-        pixmap = self._pieces.get(symbol)
+    def _scaled_piece(self, symbol: str, size: int) -> QPixmap | None:
+        key = (symbol, size)
+        pixmap = self._piece_pixmap_cache.get(key)
         if pixmap is None:
+            source = self._pieces.get(symbol)
+            if source is None:
+                return None
+            pixmap = source.scaled(
+                size,
+                size,
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+            self._piece_pixmap_cache[key] = pixmap
+        return pixmap
+
+    def _draw_piece(self, painter: QPainter, symbol: str, x: float, y: float) -> None:
+        scaled = self._scaled_piece(symbol, self._square_size)
+        if scaled is None:
             return
-        scaled = pixmap.scaled(
-            self._square_size,
-            self._square_size,
-            Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation,
-        )
         offset_x = (self._square_size - scaled.width()) // 2
         offset_y = (self._square_size - scaled.height()) // 2
         painter.drawPixmap(int(x + offset_x), int(y + offset_y), scaled)
@@ -390,13 +405,21 @@ class BoardWidget(QWidget):
         self._draw_captured_row(painter, bottom_rect, captured[bottom_side])
 
     def _captured_pieces_by_side(self) -> dict[chess.Color, list[chess.Piece]]:
+        idx = self.game_state.current_move_index
+        version = self.game_state._content_version
+        if idx < 0:
+            return {chess.WHITE: [], chess.BLACK: []}
+
+        key = (version, idx)
+        cached = self._captured_cache.get(key)
+        if cached is not None:
+            white, black = cached
+            return {chess.WHITE: list(white), chess.BLACK: list(black)}
+
         captured: dict[chess.Color, list[chess.Piece]] = {
             chess.WHITE: [],
             chess.BLACK: [],
         }
-
-        if self.game_state.current_move_index < 0:
-            return captured
 
         try:
             board = self.game_state.get_position_at(-1)
@@ -404,7 +427,7 @@ class BoardWidget(QWidget):
             return captured
 
         for index, analyzed_move in enumerate(self.game_state.moves):
-            if index > self.game_state.current_move_index:
+            if index > idx:
                 break
 
             move = analyzed_move.move
@@ -422,6 +445,9 @@ class BoardWidget(QWidget):
 
             board.push(move)
 
+        result = (list(captured[chess.WHITE]), list(captured[chess.BLACK]))
+        if len(self._captured_cache) < 256:
+            self._captured_cache[key] = result
         return captured
 
     def _material_balance(self) -> str:
@@ -463,8 +489,8 @@ class BoardWidget(QWidget):
         y = rect.y() + (rect.height() - icon_size) / 2
 
         for piece in pieces:
-            pixmap = self._pieces.get(piece.symbol())
-            if pixmap is None:
+            scaled = self._scaled_piece(piece.symbol(), icon_size)
+            if scaled is None:
                 painter.setPen(COORD_COLOR)
                 painter.drawText(
                     QRectF(x, y, icon_size, icon_size),
@@ -472,12 +498,6 @@ class BoardWidget(QWidget):
                     piece.symbol(),
                 )
             else:
-                scaled = pixmap.scaled(
-                    icon_size,
-                    icon_size,
-                    Qt.AspectRatioMode.KeepAspectRatio,
-                    Qt.TransformationMode.SmoothTransformation,
-                )
                 offset_x = (icon_size - scaled.width()) // 2
                 offset_y = (icon_size - scaled.height()) // 2
                 painter.drawPixmap(int(x + offset_x), int(y + offset_y), scaled)
