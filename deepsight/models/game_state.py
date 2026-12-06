@@ -42,9 +42,7 @@ class AnalyzedMove:
     player: chess.Color
 
     eval_before: MoveEval | None = None
-
     eval_after: MoveEval | None = None
-
     best_move: chess.Move | None = None
 
     classification: str = ""
@@ -59,8 +57,6 @@ class AnalyzedMove:
     is_sacrifice: bool = False
     alternatives: list[MoveEval] = field(default_factory=list)
 
-    #: Identifies the position and engine settings this move was scored with,
-    #: so a later run can tell whether the stored result is still valid.
     analysis_signature: str | None = None
 
     def has_analysis(self) -> bool:
@@ -85,10 +81,12 @@ class GameState:
         self.current_move_index: int = -1
         self.pgn_string: str = ""
         self._initial_fen: str = STARTING_FEN
+        self.chess960: bool = False
 
     def clear(self):
         self._initial_fen = STARTING_FEN
-        self.board = chess.Board()
+        self.chess960 = False
+        self.board = self._new_board()
         self.moves.clear()
         self.branches.clear()
         self.headers.clear()
@@ -128,7 +126,8 @@ class GameState:
             initial_fen = game.headers.get("FEN", STARTING_FEN)
             self._initial_fen = initial_fen
 
-            self.board = chess.Board()
+            self.chess960 = bool(game.headers) and game.headers.is_chess960()
+            self.board = self._new_board()
             if initial_fen != STARTING_FEN:
                 self.board.set_fen(initial_fen)
             node = game
@@ -151,7 +150,7 @@ class GameState:
                 if player == chess.BLACK:
                     move_number += 1
 
-            self.board = chess.Board()
+            self.board = self.get_position_at(-1)
             self.current_move_index = -1
 
             return True
@@ -163,6 +162,14 @@ class GameState:
     def load_fen(self, fen: str) -> bool:
         self.clear()
         try:
+            probe = chess.Board(chess960=True)
+            try:
+                probe.set_fen(fen)
+                self.chess960 = probe.has_chess960_castling_rights()
+            except Exception:
+                self.chess960 = False
+
+            self.board = self._new_board()
             self.board.set_fen(fen)
             self._initial_fen = fen
             self.current_move_index = -1
@@ -171,8 +178,11 @@ class GameState:
             print(f"FEN parsing error: {e}")
             return False
 
+    def _new_board(self) -> chess.Board:
+        return chess.Board(chess960=self.chess960)
+
     def get_position_at(self, move_index: int) -> chess.Board:
-        board = chess.Board()
+        board = self._new_board()
         board.set_fen(self._initial_fen)
         if move_index < 0 or not self.moves:
             return board

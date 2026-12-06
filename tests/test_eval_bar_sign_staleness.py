@@ -6,6 +6,7 @@ import chess
 import pytest
 
 from deepsight.models.game_state import MoveEval
+from deepsight.quick_evaluator import QuickEvaluator
 
 WHITE_TO_MOVE = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 BLACK_TO_MOVE = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
@@ -103,9 +104,8 @@ class _FakeEngine:
         return self._real.parse_uci_info(line)
 
 
-def _make_qe(app) -> QuickEvaluator:  # noqa: F821 — QuickEvaluator is imported lazily below
+def _make_qe(app) -> QuickEvaluator:
     from deepsight.engine_manager import EngineProtocol
-    from deepsight.quick_evaluator import QuickEvaluator
 
     qe = QuickEvaluator("dummy-engine", EngineProtocol.UCI, movetime_ms=1000)
     qe._engine = _FakeEngine()

@@ -398,9 +398,8 @@ class BoardWidget(QWidget):
         if self.game_state.current_move_index < 0:
             return captured
 
-        board = chess.Board()
         try:
-            board.set_fen(self.game_state._initial_fen)
+            board = self.game_state.get_position_at(-1)
         except Exception:
             return captured
 

@@ -245,10 +245,8 @@ class MainWindow(QMainWindow):
             else:
                 self.board.clear_arrow()
 
-            # Звуковой эффект при навигации по ходам (стрелочки, клик по списку)
             if idx == 0:
-                board_before = chess.Board()
-                board_before.set_fen(self.game_state._initial_fen)
+                board_before = self.game_state.get_position_at(-1)
             else:
                 board_before = self.game_state.get_position_at(idx - 1)
 
@@ -524,10 +522,8 @@ class MainWindow(QMainWindow):
         if cur:
             self.status_label.setText(f"Variant: {cur.san}")
 
-            # Звуковой эффект при активации ветки варианта
             if idx == 0:
-                board_before = chess.Board()
-                board_before.set_fen(self.game_state._initial_fen)
+                board_before = self.game_state.get_position_at(-1)
             else:
                 board_before = self.game_state.get_position_at(idx - 1)
 
@@ -765,8 +761,7 @@ class MainWindow(QMainWindow):
         self.move_list.select_move(idx, emit_signal=True, scroll=False)
 
         if idx == 0:
-            board = chess.Board()
-            board.set_fen(self.game_state._initial_fen)
+            board = self.game_state.get_position_at(-1)
         else:
             board = self.game_state.get_position_at(idx - 1)
 
