@@ -167,7 +167,7 @@ DEEPSIGHT_ONEDIR=1 DEEPSIGHT_REQUIRE_ENGINES=1 DEEPSIGHT_UPX=0 pyinstaller deeps
 
 | Движок | Версия | Сборки под Unix | Сборки под Windows | Протокол | Лицензия |
 |--------|--------|-----------------|--------------------|----------|----------|
-| **Ember** | 1.4.0 | `engines/ember-1.4.0` | `engines/ember-1.4.0.exe` | UCI | MIT (наш) |
+| **Ember** | 1.4.1 | `engines/ember-1.4.1` | `engines/ember-1.4.1.exe` | UCI | MIT (наш) |
 | **Stockfish** | 19 | `engines/stockfish` | `engines/stockfish-windows-x86-64.exe`, на Arm — `engines/stockfish.exe` | UCI | GPL-3.0-or-later — см. [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
 
 Движки не коммитятся в репозиторий. Их поставляют релизы и Nix-сборка, а из исходников их ставит `engines/fetch_engines.py` — те, что подходят текущей машине. Какой бинарник из какого релиза, под каким именем и с какой контрольной суммой — записано один раз в `engines.json`, который читают и загрузчик, и CI, и релизный workflow: поэтому релиз не может увезти движок, который разработчик не проверял. Оба движка названы по версии, из которой они взяты, поэтому по папке видно, какая версия установлена; имена без версии (`ember.exe`, `ember`) тоже принимаются.

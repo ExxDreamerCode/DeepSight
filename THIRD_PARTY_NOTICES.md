@@ -29,13 +29,13 @@ together.
 
 ## Ember
 
-- **Version:** 1.4.0 (revision `75061529`), the same on every platform
+- **Version:** 1.4.1 (revision `b8b44bb1`), the same on every platform
 - **Where the binaries come from:** the release
-  https://github.com/ExxDreamerCode/Ember/releases/tag/V1.4.0, which publishes
-  `ember-1.4.0-75061529-linux-amd64`, `-linux-arm64`, `-macos-amd64`, `-macos-arm64`,
+  https://github.com/ExxDreamerCode/Ember/releases/tag/V1.4.1, which publishes
+  `ember-1.4.1-b8b44bb1-linux-amd64`, `-linux-arm64`, `-macos-amd64`, `-macos-arm64`,
   `-windows-amd64` and `-windows-arm64`; `engines.json` records which one each platform takes and
   its SHA-256
-- **Installed as:** `engines/ember-1.4.0.exe` on Windows, `engines/ember-1.4.0` on Linux and macOS
+- **Installed as:** `engines/ember-1.4.1.exe` on Windows, `engines/ember-1.4.1` on Linux and macOS
 - **Source:** https://github.com/ExxDreamerCode/Ember
 - **License:** MIT - full text in [LICENSE](LICENSE)
 - **Copyright:** D.r.e.A.m.e.R and the Ember contributors

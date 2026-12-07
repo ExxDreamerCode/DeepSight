@@ -13,7 +13,7 @@ from .engine_manager import EngineProtocol
 # Engines/download-engines.bat and flake.nix, the file names in both READMEs and
 # THIRD_PARTY_NOTICES.md.
 BUILTIN_ENGINE_VERSIONS: dict[str, str] = {
-    "ember": "1.4.0",
+    "ember": "1.4.1",
     "stockfish": "19",
 }
 

@@ -1,9 +1,9 @@
 {
   "engines": {
     "ember": {
-      "version": "1.4.0",
+      "version": "1.4.1",
       "license": "MIT",
-      "releases": "https://github.com/ExxDreamerCode/Ember/releases/tag/V1.4.0"
+      "releases": "https://github.com/ExxDreamerCode/Ember/releases/tag/V1.4.1"
     },
     "stockfish": {
       "version": "19",
@@ -17,11 +17,11 @@
       "runner": "ubuntu-24.04",
       "engines": {
         "ember": {
-          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.0/ember-1.4.0-75061529-linux-amd64.tar.gz",
-          "asset": "ember-1.4.0-75061529-linux-amd64.tar.gz",
-          "member": "ember-1.4.0-75061529-linux-amd64/ember",
-          "sha256": "b8aac1823ff955aab537c51fe26bb2dc8ff38ada5424b054bda10f5b62cc9f02",
-          "install_as": "engines/ember-1.4.0"
+          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.1/ember-1.4.1-b8b44bb1-linux-amd64.tar.gz",
+          "asset": "ember-1.4.1-b8b44bb1-linux-amd64.tar.gz",
+          "member": "ember-1.4.1-b8b44bb1-linux-amd64/ember",
+          "sha256": "afc7d6a80f17df8486b4243af52710ad2a65264995ce383ce282e61320ae4d71",
+          "install_as": "engines/ember-1.4.1"
         },
         "stockfish": {
           "url": "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz",
@@ -37,11 +37,11 @@
       "runner": "ubuntu-24.04-arm",
       "engines": {
         "ember": {
-          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.0/ember-1.4.0-75061529-linux-arm64.tar.gz",
-          "asset": "ember-1.4.0-75061529-linux-arm64.tar.gz",
-          "member": "ember-1.4.0-75061529-linux-arm64/ember",
-          "sha256": "9b4a1cf0c7063c99c28e3c2358fc63aac74b278c496236d40cf0048c08d364c2",
-          "install_as": "engines/ember-1.4.0"
+          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.1/ember-1.4.1-b8b44bb1-linux-arm64.tar.gz",
+          "asset": "ember-1.4.1-b8b44bb1-linux-arm64.tar.gz",
+          "member": "ember-1.4.1-b8b44bb1-linux-arm64/ember",
+          "sha256": "cb52853e603ffc800fe1bd1d082176f2bf479b1948c31612be5f8936dc631997",
+          "install_as": "engines/ember-1.4.1"
         },
         "stockfish": {
           "install_as": "engines/stockfish",
@@ -60,11 +60,11 @@
       "runner": "macos-15-intel",
       "engines": {
         "ember": {
-          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.0/ember-1.4.0-75061529-macos-amd64.tar.gz",
-          "asset": "ember-1.4.0-75061529-macos-amd64.tar.gz",
-          "member": "ember-1.4.0-75061529-macos-amd64/ember",
-          "sha256": "cf6cf8f9740ebf842d32fa28ace5af8a43a0609924d078b853c84e62b5aa99fb",
-          "install_as": "engines/ember-1.4.0"
+          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.1/ember-1.4.1-b8b44bb1-macos-amd64.tar.gz",
+          "asset": "ember-1.4.1-b8b44bb1-macos-amd64.tar.gz",
+          "member": "ember-1.4.1-b8b44bb1-macos-amd64/ember",
+          "sha256": "80ad60f710502d7fb39245f7cf7f97a7ca45129b6c78a6b5e04016f19b86d69d",
+          "install_as": "engines/ember-1.4.1"
         },
         "stockfish": {
           "url": "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-macos-universal.tar.gz",
@@ -80,11 +80,11 @@
       "runner": "macos-latest",
       "engines": {
         "ember": {
-          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.0/ember-1.4.0-75061529-macos-arm64.tar.gz",
-          "asset": "ember-1.4.0-75061529-macos-arm64.tar.gz",
-          "member": "ember-1.4.0-75061529-macos-arm64/ember",
-          "sha256": "6afa2ada1d9bd49b9341fb9dacb1af1d05799276d10eb93793796b1427592c87",
-          "install_as": "engines/ember-1.4.0"
+          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.1/ember-1.4.1-b8b44bb1-macos-arm64.tar.gz",
+          "asset": "ember-1.4.1-b8b44bb1-macos-arm64.tar.gz",
+          "member": "ember-1.4.1-b8b44bb1-macos-arm64/ember",
+          "sha256": "8ac00264b9be57921a3c749a7b68adf35702b3c7902737cf376a0a2a16298c38",
+          "install_as": "engines/ember-1.4.1"
         },
         "stockfish": {
           "url": "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-macos-universal.tar.gz",
@@ -100,11 +100,11 @@
       "runner": "windows-latest",
       "engines": {
         "ember": {
-          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.0/ember-1.4.0-75061529-windows-amd64.zip",
-          "asset": "ember-1.4.0-75061529-windows-amd64.zip",
+          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.1/ember-1.4.1-b8b44bb1-windows-amd64.zip",
+          "asset": "ember-1.4.1-b8b44bb1-windows-amd64.zip",
           "member": "ember.exe",
-          "sha256": "cc3c5cca6b303c4d9b4afe5617e719f0b704c833468ab85356f76f327afd2b02",
-          "install_as": "engines/ember-1.4.0.exe"
+          "sha256": "d9ad9fc4d584ac2b1505b2788afea7d130eb7361c8ced28f278bc1125c84af0c",
+          "install_as": "engines/ember-1.4.1.exe"
         },
         "stockfish": {
           "url": "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-windows-x86-64-universal.zip",
@@ -120,11 +120,11 @@
       "runner": "windows-11-arm",
       "engines": {
         "ember": {
-          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.0/ember-1.4.0-75061529-windows-arm64.zip",
-          "asset": "ember-1.4.0-75061529-windows-arm64.zip",
+          "url": "https://github.com/ExxDreamerCode/Ember/releases/download/V1.4.1/ember-1.4.1-b8b44bb1-windows-arm64.zip",
+          "asset": "ember-1.4.1-b8b44bb1-windows-arm64.zip",
           "member": "ember.exe",
-          "sha256": "16f89330740fe783d211f44266551386be76af02b1c22f4ac49d400ba2f5456b",
-          "install_as": "engines/ember-1.4.0.exe"
+          "sha256": "47cbd7fb23ab754fbe350374082c652ee512cdf2123ee93eec0c08e371887383",
+          "install_as": "engines/ember-1.4.1.exe"
         },
         "stockfish": {
           "url": "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-windows-arm64-universal.zip",

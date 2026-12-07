@@ -167,7 +167,7 @@ The builds are not code signed, because there is no paid certificate behind them
 
 | Engine | Version | Unix builds | Windows builds | Protocol | License |
 |--------|---------|-------------|----------------|----------|---------|
-| **Ember** | 1.4.0 | `engines/ember-1.4.0` | `engines/ember-1.4.0.exe` | UCI | MIT (ours) |
+| **Ember** | 1.4.1 | `engines/ember-1.4.1` | `engines/ember-1.4.1.exe` | UCI | MIT (ours) |
 | **Stockfish** | 19 | `engines/stockfish` | `engines/stockfish-windows-x86-64.exe`, or `engines/stockfish.exe` on Arm | UCI | GPL-3.0-or-later - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
 
 Engines are not committed to the repository. The releases and the Nix build ship them, and from source `engines/fetch_engines.py` installs the ones matching the current machine. Which binary comes from which release, under which name and with which digest, is recorded once in `engines.json`, which the downloader, the CI and the release workflow all read — so a release cannot ship an engine that a developer never tested. Both engines are named after the version they come from, so the folder says which one you have; a plain `ember.exe` or `ember` is accepted as well.

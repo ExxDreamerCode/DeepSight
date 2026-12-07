@@ -34,8 +34,8 @@
           };
 
           # Bumping any of these pins means updating THIRD_PARTY_NOTICES.md.
-          emberVersion = "1.4.0";
-          emberRev = "75061529";
+          emberVersion = "1.4.1";
+          emberRev = "b8b44bb1";
           emberAsset = "ember-${emberVersion}-${emberRev}-linux-amd64";
           stockfishRelease = "sf_19";
 
@@ -53,7 +53,7 @@
           # version, the revision in the asset name and the hash are the only things to bump.
           emberLinux = pkgs.fetchurl {
             url = "https://github.com/ExxDreamerCode/Ember/releases/download/V${emberVersion}/${emberAsset}.tar.gz";
-            hash = "sha256-uKrBgj/5Vaq1N8Uf4muy3I/zitpUJLBUvaEPW2LMnwI=";
+            hash = "sha256-r8fWqA8X34SGtCQ69ScQrSplJkmVzjg84oLmEyCuTXE=";
           };
 
           nativeEngines = pkgs.runCommand "deepsight-engines-${version}"

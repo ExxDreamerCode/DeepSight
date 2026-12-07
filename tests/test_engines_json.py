@@ -113,10 +113,10 @@ def _zip(path, member, content):
 
 def test_a_member_is_taken_out_of_a_tarball(tmp_path):
     archive = tmp_path / "engine.tar.gz"
-    _tarball(archive, "ember-1.4.0-75061529-linux-amd64/ember", b"linux engine")
-    installed = tmp_path / "out" / "ember-1.4.0"
+    _tarball(archive, "ember-1.4.1-b8b44bb1-linux-amd64/ember", b"linux engine")
+    installed = tmp_path / "out" / "ember-1.4.1"
 
-    fetch_engines.extract_member(archive, "ember-1.4.0-75061529-linux-amd64/ember", installed)
+    fetch_engines.extract_member(archive, "ember-1.4.1-b8b44bb1-linux-amd64/ember", installed)
 
     assert installed.read_bytes() == b"linux engine"
     if os.name != "nt":
@@ -125,8 +125,8 @@ def test_a_member_is_taken_out_of_a_tarball(tmp_path):
 
 def test_a_member_is_found_by_its_name_inside_a_folder(tmp_path):
     archive = tmp_path / "engine.zip"
-    _zip(archive, "ember-1.4.0-75061529-windows-arm64/ember.exe", b"arm64 engine")
-    installed = tmp_path / "out" / "ember-1.4.0.exe"
+    _zip(archive, "ember-1.4.1-b8b44bb1-windows-arm64/ember.exe", b"arm64 engine")
+    installed = tmp_path / "out" / "ember-1.4.1.exe"
 
     fetch_engines.extract_member(archive, "ember.exe", installed)
 
@@ -153,7 +153,7 @@ def test_a_hash_that_does_not_match_installs_nothing(tmp_path, monkeypatch):
         "url": "https://example.invalid/engine.tar.gz",
         "member": "ember",
         "sha256": hashlib.sha256(b"something else").hexdigest(),
-        "install_as": "Engines/ember-1.4.0",
+        "install_as": "Engines/ember-1.4.1",
     }
 
     def fake_download(url, destination):
@@ -229,12 +229,12 @@ def test_an_engine_is_downloaded_checked_and_installed(tmp_path, monkeypatch):
         "asset": "engine.tar.gz",
         "member": "engine/ember",
         "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-        "install_as": "Engines/ember-1.4.0",
+        "install_as": "Engines/ember-1.4.1",
     }
 
     installed = fetch_engines.fetch_engine("ember", pin, workdir, jobs=1)
 
-    assert installed == tmp_path / "Engines" / "ember-1.4.0"
+    assert installed == tmp_path / "Engines" / "ember-1.4.1"
     assert installed.read_bytes() == b"a real engine"
 
 
