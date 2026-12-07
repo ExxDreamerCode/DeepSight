@@ -55,11 +55,11 @@ pytest>=7.0
 git clone https://github.com/ExxDreamerCode/DeepSight.git
 cd DeepSight
 pip install -r requirements.txt
-python Engines/fetch_engines.py
+python engines/fetch_engines.py
 python main.py
 ```
 
-Engines are not kept in the source tree. `Engines/fetch_engines.py` installs the two the builds ship for the machine it runs on: it downloads each one from its pinned release, checks the SHA-256 recorded in `engines.json` and only then puts it into `Engines/`. `--target linux-arm64` fetches for another platform instead, `--list` shows what is available, and on Windows `Engines/download-engines.bat` is the same script with a Python interpreter looked up for you. The Nix build below does the same thing inside the derivation.
+Engines are not kept in the source tree. `engines/fetch_engines.py` installs the two the builds ship for the machine it runs on: it downloads each one from its pinned release, checks the SHA-256 recorded in `engines.json` and only then puts it into `engines/`. `--target linux-arm64` fetches for another platform instead, `--list` shows what is available, and on Windows `engines/download-engines.bat` is the same script with a Python interpreter looked up for you. The Nix build below does the same thing inside the derivation.
 
 ### Building with Nix for the current system
 
@@ -82,7 +82,7 @@ pip install pyinstaller
 pyinstaller deepsight.spec --clean --noconfirm
 ```
 
-The finished single-file build appears in `dist/`. The spec embeds the engines, so run `Engines/fetch_engines.py` first — or `Engines/download-engines.bat` on Windows, which also downloads them automatically when a build finds none.
+The finished single-file build appears in `dist/`. The spec embeds the engines, so run `engines/fetch_engines.py` first — or `engines/download-engines.bat` on Windows, which also downloads them automatically when a build finds none.
 
 The releases come from the same spec with three switches set:
 
@@ -167,10 +167,10 @@ The builds are not code signed, because there is no paid certificate behind them
 
 | Engine | Version | Unix builds | Windows builds | Protocol | License |
 |--------|---------|-------------|----------------|----------|---------|
-| **Ember** | 1.4.0 | `Engines/ember-1.4.0` | `Engines/ember-1.4.0.exe` | UCI | MIT (ours) |
-| **Stockfish** | 19 | `Engines/stockfish` | `Engines/stockfish-windows-x86-64.exe`, or `Engines/stockfish.exe` on Arm | UCI | GPL-3.0-or-later - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| **Ember** | 1.4.0 | `engines/ember-1.4.0` | `engines/ember-1.4.0.exe` | UCI | MIT (ours) |
+| **Stockfish** | 19 | `engines/stockfish` | `engines/stockfish-windows-x86-64.exe`, or `engines/stockfish.exe` on Arm | UCI | GPL-3.0-or-later - see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
 
-Engines are not committed to the repository. The releases and the Nix build ship them, and from source `Engines/fetch_engines.py` installs the ones matching the current machine. Which binary comes from which release, under which name and with which digest, is recorded once in `engines.json`, which the downloader, the CI and the release workflow all read — so a release cannot ship an engine that a developer never tested. Both engines are named after the version they come from, so the folder says which one you have; a plain `ember.exe` or `ember` is accepted as well.
+Engines are not committed to the repository. The releases and the Nix build ship them, and from source `engines/fetch_engines.py` installs the ones matching the current machine. Which binary comes from which release, under which name and with which digest, is recorded once in `engines.json`, which the downloader, the CI and the release workflow all read — so a release cannot ship an engine that a developer never tested. Both engines are named after the version they come from, so the folder says which one you have; a plain `ember.exe` or `ember` is accepted as well.
 
 ---
 
@@ -197,7 +197,7 @@ The `Debug` menu offers:
 ### Adding a new engine
 
 1. Add the engine source to `flake.nix`
-2. Install the executable into `Engines/` inside the Linux Nix build
+2. Install the executable into `engines/` inside the Linux Nix build
 3. Add an entry to `BUILTIN_ENGINES` in `engine_registry.py`
 4. Set the protocol in `get_engine_protocol()` if needed
 
@@ -213,7 +213,7 @@ move classifier, the opening book, the engine's MultiPV plumbing and the
 incremental re-analysis. It needs no engine binary.
 
 The end-to-end suite runs a whole game through a real UCI engine and is opt-in,
-because it requires one of the engines in `Engines/`:
+because it requires one of the engines in `engines/`:
 
 ```bash
 DEEPSIGHT_RUN_ENGINE_TESTS=1 python -m pytest
@@ -239,7 +239,7 @@ python -m ruff format --check # same check CI runs
 
 [CI](.github/workflows/ci.yml) runs on every push and pull request, on Linux, Windows and macOS:
 the fast suite on Python 3.13, and the end-to-end suite with both engines, fetched through
-`Engines/fetch_engines.py` from the pins in `engines.json`. The release workflow calls the same
+`engines/fetch_engines.py` from the pins in `engines.json`. The release workflow calls the same
 file, so a tag is checked exactly like a branch.
 
 ### Versioning
