@@ -515,6 +515,7 @@ class MainWindow(QMainWindow):
         self.board.set_last_move(None)
         self.book_indicator.setText("")
         self.status_label.setText("Ready")
+        self._quick_evaluate()
 
     def _on_move_selected(self, idx: int):
         if not self.game_state.moves:
