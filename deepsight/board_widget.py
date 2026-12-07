@@ -307,8 +307,6 @@ class BoardWidget(QWidget):
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.drawRect(rect)
 
-        self._draw_check_marker(painter)
-
         if self._arrow_from is not None and self._arrow_to is not None:
             self._draw_arrow(painter, self._arrow_from, self._arrow_to)
 
@@ -331,6 +329,8 @@ class BoardWidget(QWidget):
                 self._drag_pos.x() - self._drag_offset.x(),
                 self._drag_pos.y() - self._drag_offset.y(),
             )
+
+        self._draw_check_marker(painter)
 
         self._draw_classification_icon(painter)
 
