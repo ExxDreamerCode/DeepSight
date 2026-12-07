@@ -153,7 +153,7 @@ def test_a_hash_that_does_not_match_installs_nothing(tmp_path, monkeypatch):
         "url": "https://example.invalid/engine.tar.gz",
         "member": "ember",
         "sha256": hashlib.sha256(b"something else").hexdigest(),
-        "install_as": "Engines/ember-1.4.1",
+        "install_as": "engines/ember-1.4.1",
     }
 
     def fake_download(url, destination):
@@ -180,7 +180,7 @@ def test_an_engine_that_is_already_installed_is_left_alone(tmp_path, monkeypatch
     monkeypatch.setattr(fetch_engines, "download", refuse)
     monkeypatch.setattr(fetch_engines, "build_engine", refuse)
 
-    target = {"id": "test", "engines": {"stockfish": {"install_as": "Engines/stockfish"}}}
+    target = {"id": "test", "engines": {"stockfish": {"install_as": "engines/stockfish"}}}
 
     assert fetch_engines.fetch_target(target, jobs=1) == [installed]
     assert installed.read_bytes() == b"already here"
@@ -208,7 +208,7 @@ def test_a_built_engine_is_installed_where_install_as_says(tmp_path, monkeypatch
     (source / "stockfish").write_bytes(b"a built engine")
 
     entry = {
-        "install_as": "Engines/stockfish",
+        "install_as": "engines/stockfish",
         "build": {"repo": "https://example.invalid/Stockfish.git", "tag": "sf_19", "arch": "armv8"},
     }
 
@@ -229,12 +229,12 @@ def test_an_engine_is_downloaded_checked_and_installed(tmp_path, monkeypatch):
         "asset": "engine.tar.gz",
         "member": "engine/ember",
         "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-        "install_as": "Engines/ember-1.4.1",
+        "install_as": "engines/ember-1.4.1",
     }
 
     installed = fetch_engines.fetch_engine("ember", pin, workdir, jobs=1)
 
-    assert installed == tmp_path / "Engines" / "ember-1.4.1"
+    assert installed == tmp_path / "engines" / "ember-1.4.1"
     assert installed.read_bytes() == b"a real engine"
 
 

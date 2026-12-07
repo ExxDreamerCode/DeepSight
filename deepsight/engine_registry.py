@@ -10,7 +10,7 @@ from pathlib import Path
 from .engine_manager import EngineProtocol
 
 # Versions of the engines the builds ship. Bumping one means bumping the pins in
-# Engines/download-engines.bat and flake.nix, the file names in both READMEs and
+# engines/download-engines.bat and flake.nix, the file names in both READMEs and
 # THIRD_PARTY_NOTICES.md.
 BUILTIN_ENGINE_VERSIONS: dict[str, str] = {
     "ember": "1.4.1",
@@ -25,7 +25,7 @@ def _with_version(path: str, version: str) -> str:
 
 _EMBER_FILES = ("engines/ember.exe", "engines/Ember.exe", "engines/ember")
 
-# The engines are installed under the version they were built from, so Engines/ shows which one is
+# The engines are installed under the version they were built from, so engines/ shows which one is
 # there - but the bare names still come first in the fallback list, so an engine dropped into the
 # folder by hand keeps resolving.
 BUILTIN_ENGINES: dict[str, tuple[str, ...]] = {

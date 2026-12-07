@@ -61,12 +61,12 @@
               nativeBuildInputs = [ pkgs.gnutar ];
             }
             ''
-              mkdir -p "$out/Engines"
+              mkdir -p "$out/engines"
               tar -xf ${emberLinux}
-              cp ${emberAsset}/ember "$out/Engines/ember-${emberVersion}"
+              cp ${emberAsset}/ember "$out/engines/ember-${emberVersion}"
               tar -xf ${stockfishLinux}
-              cp stockfish/stockfish-linux-x86-64-universal "$out/Engines/stockfish"
-              chmod 0755 "$out"/Engines/*
+              cp stockfish/stockfish-linux-x86-64-universal "$out/engines/stockfish"
+              chmod 0755 "$out"/engines/*
             '';
 
           deepsight = pkgs.stdenvNoCC.mkDerivation {

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-REM Convenience wrapper for Windows: the real downloader is Engines/fetch_engines.py, which reads
+REM Convenience wrapper for Windows: the real downloader is engines/fetch_engines.py, which reads
 REM the pins in engines.json and verifies every hash. It is shared with CI so that a local build
 REM and a release can never fetch different binaries.
 REM Ember is MIT, Stockfish is GPL-3.0 (licenses/GPL-3.0.txt).
