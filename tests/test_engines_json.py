@@ -214,7 +214,7 @@ def test_a_built_engine_is_installed_where_install_as_says(tmp_path, monkeypatch
 
     installed = fetch_engines.fetch_engine("stockfish", entry, tmp_path, jobs=1)
 
-    assert installed == tmp_path / "Engines" / "stockfish"
+    assert installed == tmp_path / "engines" / "stockfish"
     assert installed.read_bytes() == b"a built engine"
 
 
