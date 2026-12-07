@@ -143,28 +143,13 @@ def test_delivering_checkmate_is_best():
     assert result.reason == "checkmate"
 
 
-def test_missing_a_forced_mate_is_a_miss():
-    result = classify(
-        "h2h3", "a1a8", Score(mate=1), Score.from_cp(-900), fen="6k1/5ppp/8/8/8/8/7P/R6K w - - 0 1"
-    )
-    assert result.label == MoveClassification.MISS.value
-    assert "mate" in result.reason
-
-
-def test_keeping_the_mate_alive_is_not_a_miss():
-    result = classify(
-        "a1a8", "a1a8", Score(mate=1), Score(mate=-5), fen="6k1/5ppp/8/8/8/8/8/R6K w - - 0 1"
-    )
-    assert result.label == MoveClassification.BEST.value
-
-
-def test_throwing_away_a_winning_position_is_a_miss():
+def test_throwing_away_a_winning_position_is_a_blunder():
     ep_before = 0.85
     result = classify(
         "g1f3", "e2e4", score_for_ep(ep_before), score_after_for_loss(ep_before, 0.35)
     )
-    assert result.label == MoveClassification.MISS.value
-    assert "winning continuation" in result.reason
+    assert result.label == MoveClassification.BLUNDER.value
+    assert "winning continuation" not in result.reason
 
 
 def test_being_mated_is_not_punished_as_a_blunder():

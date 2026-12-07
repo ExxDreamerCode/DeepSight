@@ -19,7 +19,6 @@ class MoveClassification(str, Enum):
     BOOK = "Book"
     INACCURACY = "Inaccuracy"
     MISTAKE = "Mistake"
-    MISS = "Miss"
     BLUNDER = "Blunder"
     FORCED = "Forced"
 
@@ -40,7 +39,6 @@ POSITIVE_LABELS = (
 NEGATIVE_LABELS = (
     MoveClassification.INACCURACY.value,
     MoveClassification.MISTAKE.value,
-    MoveClassification.MISS.value,
     MoveClassification.BLUNDER.value,
 )
 
@@ -71,10 +69,6 @@ class ClassificationConfig:
     sacrifice_cp: int | None = None
 
     endgame_material_points: int = 13
-
-    miss_winning_ep: float = 0.80
-    miss_result_ep: float = 0.55
-    miss_min_loss: float = 0.20
 
     mark_forced_moves: bool = True
     use_book: bool = True

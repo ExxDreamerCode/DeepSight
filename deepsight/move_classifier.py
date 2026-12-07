@@ -220,14 +220,6 @@ class MoveClassifier:
                 self._great_reason(result, only_good_move, prev_player_ep),
             )
 
-        if self._is_miss(score_before, score_after, result):
-            reason = (
-                "missed a forced mate"
-                if score_before.is_winning_mate
-                else "missed a winning continuation"
-            )
-            return self._finish(result, MoveClassification.MISS, reason)
-
         return self._finish(
             result, MoveClassification(self._band(ep_loss)), f"lost {ep_loss:.3f} expected points"
         )
@@ -328,29 +320,6 @@ class MoveClassifier:
         if prev_player_ep is not None and prev_player_ep <= config.great_losing_max_ep:
             return "turned a losing position into an equal one"
         return "turned an equal position into a winning one"
-
-    def _is_miss(
-        self, score_before: Score | None, score_after: Score | None, result: ClassificationResult
-    ) -> bool:
-        config = self.config
-        if result.ep_loss is None:
-            return False
-
-        if score_before is not None and score_before.is_winning_mate and score_after is not None:
-            still_mating = score_after.is_mate and score_after.mate <= 0
-            if not still_mating:
-                return True
-
-        if (
-            result.ep_before is not None
-            and result.ep_after is not None
-            and result.ep_before >= config.miss_winning_ep
-            and result.ep_after <= config.miss_result_ep
-            and result.ep_loss >= config.miss_min_loss
-        ):
-            return True
-
-        return False
 
     def _band(self, ep_loss: float) -> str:
         config = self.config

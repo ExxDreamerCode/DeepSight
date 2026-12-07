@@ -29,7 +29,6 @@ CLASSIFICATION_BG = {
     "Forced": QColor(0x8C, 0x8C, 0x8C, 175),
     "Inaccuracy": QColor(0xF7, 0xC6, 0x31, 175),
     "Mistake": QColor(0xFF, 0xA4, 0x59, 165),
-    "Miss": QColor(0xE2, 0x53, 0x4B, 165),
     "Blunder": QColor(0xFA, 0x41, 0x2D, 165),
 }
 
@@ -133,7 +132,6 @@ class BoardWidget(QWidget):
             "Forced": "Forced.svg",
             "Inaccuracy": "Inaccuracy.svg",
             "Mistake": "Mistake.svg",
-            "Miss": "Miss.svg",
             "Blunder": "Blunder.svg",
         }
 

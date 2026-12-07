@@ -228,7 +228,6 @@ def test_classification_covers_all_labels():
         "Forced",
         "Inaccuracy",
         "Mistake",
-        "Miss",
         "Blunder",
     ):
         assert label in CLASSIFICATION_BG, f"missing bg color for {label}"
@@ -247,7 +246,6 @@ def test_classification_icons_loaded_for_all_labels(board):
         "Forced",
         "Inaccuracy",
         "Mistake",
-        "Miss",
         "Blunder",
     ):
         assert label in board._classification_icons, f"missing icon for {label}"
