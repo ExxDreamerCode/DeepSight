@@ -170,7 +170,7 @@ def test_a_hash_that_does_not_match_installs_nothing(tmp_path, monkeypatch):
 
 def test_an_engine_that_is_already_installed_is_left_alone(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_engines, "ROOT", tmp_path)
-    installed = tmp_path / "Engines" / "stockfish"
+    installed = tmp_path / "engines" / "stockfish"
     installed.parent.mkdir(parents=True)
     installed.write_bytes(b"already here")
 
