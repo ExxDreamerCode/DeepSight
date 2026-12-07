@@ -55,11 +55,11 @@ pytest>=7.0
 git clone https://github.com/ExxDreamerCode/DeepSight.git
 cd DeepSight
 pip install -r requirements.txt
-python Engines/fetch_engines.py
+python engines/fetch_engines.py
 python main.py
 ```
 
-В исходном дереве движки не хранятся. `Engines/fetch_engines.py` ставит те два, что поставляются сборками, — для машины, на которой он запущен: скачивает каждый из закреплённого релиза, сверяет SHA-256 с записанным в `engines.json` и только потом кладёт в `Engines/`. Ключ `--target linux-arm64` берёт движки для другой платформы, `--list` показывает доступные цели, а в Windows `Engines/download-engines.bat` — тот же скрипт, который сам находит интерпретатор Python. Nix-сборка ниже делает то же самое внутри derivation.
+В исходном дереве движки не хранятся. `engines/fetch_engines.py` ставит те два, что поставляются сборками, — для машины, на которой он запущен: скачивает каждый из закреплённого релиза, сверяет SHA-256 с записанным в `engines.json` и только потом кладёт в `engines/`. Ключ `--target linux-arm64` берёт движки для другой платформы, `--list` показывает доступные цели, а в Windows `engines/download-engines.bat` — тот же скрипт, который сам находит интерпретатор Python. Nix-сборка ниже делает то же самое внутри derivation.
 
 ### Сборка через Nix для текущей системы
 
@@ -82,7 +82,7 @@ pip install pyinstaller
 pyinstaller deepsight.spec --clean --noconfirm
 ```
 
-Готовая однофайловая сборка появится в папке `dist/`. Спецификация встраивает движки, поэтому сначала запустите `Engines/fetch_engines.py` — или `Engines/download-engines.bat` в Windows, который к тому же сам скачает движки, если сборка их не нашла.
+Готовая однофайловая сборка появится в папке `dist/`. Спецификация встраивает движки, поэтому сначала запустите `engines/fetch_engines.py` — или `engines/download-engines.bat` в Windows, который к тому же сам скачает движки, если сборка их не нашла.
 
 Релизы собираются из той же спецификации с тремя переключателями:
 
@@ -167,10 +167,10 @@ DEEPSIGHT_ONEDIR=1 DEEPSIGHT_REQUIRE_ENGINES=1 DEEPSIGHT_UPX=0 pyinstaller deeps
 
 | Движок | Версия | Сборки под Unix | Сборки под Windows | Протокол | Лицензия |
 |--------|--------|-----------------|--------------------|----------|----------|
-| **Ember** | 1.4.0 | `Engines/ember-1.4.0` | `Engines/ember-1.4.0.exe` | UCI | MIT (наш) |
-| **Stockfish** | 19 | `Engines/stockfish` | `Engines/stockfish-windows-x86-64.exe`, на Arm — `Engines/stockfish.exe` | UCI | GPL-3.0-or-later — см. [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
+| **Ember** | 1.4.0 | `engines/ember-1.4.0` | `engines/ember-1.4.0.exe` | UCI | MIT (наш) |
+| **Stockfish** | 19 | `engines/stockfish` | `engines/stockfish-windows-x86-64.exe`, на Arm — `engines/stockfish.exe` | UCI | GPL-3.0-or-later — см. [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
 
-Движки не коммитятся в репозиторий. Их поставляют релизы и Nix-сборка, а из исходников их ставит `Engines/fetch_engines.py` — те, что подходят текущей машине. Какой бинарник из какого релиза, под каким именем и с какой контрольной суммой — записано один раз в `engines.json`, который читают и загрузчик, и CI, и релизный workflow: поэтому релиз не может увезти движок, который разработчик не проверял. Оба движка названы по версии, из которой они взяты, поэтому по папке видно, какая версия установлена; имена без версии (`ember.exe`, `ember`) тоже принимаются.
+Движки не коммитятся в репозиторий. Их поставляют релизы и Nix-сборка, а из исходников их ставит `engines/fetch_engines.py` — те, что подходят текущей машине. Какой бинарник из какого релиза, под каким именем и с какой контрольной суммой — записано один раз в `engines.json`, который читают и загрузчик, и CI, и релизный workflow: поэтому релиз не может увезти движок, который разработчик не проверял. Оба движка названы по версии, из которой они взяты, поэтому по папке видно, какая версия установлена; имена без версии (`ember.exe`, `ember`) тоже принимаются.
 
 ---
 
@@ -197,7 +197,7 @@ DEEPSIGHT_ONEDIR=1 DEEPSIGHT_REQUIRE_ENGINES=1 DEEPSIGHT_UPX=0 pyinstaller deeps
 ### Добавление нового движка
 
 1. Добавьте источник движка в `flake.nix`
-2. Установите исполняемый файл в папку `Engines/` внутри Linux Nix-сборки
+2. Установите исполняемый файл в папку `engines/` внутри Linux Nix-сборки
 3. Добавьте запись в `BUILTIN_ENGINES` в `engine_registry.py`
 4. При необходимости укажите протокол в `get_engine_protocol()`
 
@@ -213,7 +213,7 @@ python -m pytest
 повторного анализа. Движок для него не нужен.
 
 Сквозной набор прогоняет целую партию через настоящий UCI-движок и включается
-отдельно, потому что требует один из движков в `Engines/`:
+отдельно, потому что требует один из движков в `engines/`:
 
 ```bash
 DEEPSIGHT_RUN_ENGINE_TESTS=1 python -m pytest
@@ -239,7 +239,7 @@ python -m ruff format --check # та же проверка, что запуск�
 
 [CI](../.github/workflows/ci.yml) запускается на каждый push и pull request — на Linux, Windows и
 macOS: быстрый набор на Python 3.13 и сквозной набор на обоих движках, которые ставит
-`Engines/fetch_engines.py` по пинам из `engines.json`. Релизный workflow вызывает тот же файл,
+`engines/fetch_engines.py` по пинам из `engines.json`. Релизный workflow вызывает тот же файл,
 поэтому тег проверяется ровно так же, как ветка.
 
 ### Версии
