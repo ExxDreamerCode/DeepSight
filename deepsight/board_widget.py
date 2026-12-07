@@ -515,21 +515,24 @@ class BoardWidget(QWidget):
         if king_square is None:
             return
 
-        color = CHECKMATE_COLOR if board.is_checkmate() else CHECK_COLOR
-        fill = QColor(color)
-        fill.setAlpha(85)
-        border = QColor(color)
-        border.setAlpha(230)
+        color = CHECKMATE_COLOR
 
         x, y = self.square_coords(king_square)
-        margin = self._square_size * 0.12
-        rect = QRectF(
-            x + margin, y + margin, self._square_size - margin * 2, self._square_size - margin * 2
-        )
+        rect = QRectF(x, y, self._square_size, self._square_size)
 
+        # Подсветка самой клетки короля полупрозрачным красным
+        fill = QColor(color)
+        fill.setAlpha(45)
         painter.setBrush(QBrush(fill))
-        painter.setPen(QPen(border, max(3, int(self._square_size * 0.06))))
-        painter.drawEllipse(rect)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawRect(rect)
+
+        # Обводка границы клетки
+        border = QColor(color)
+        border.setAlpha(230)
+        painter.setBrush(QBrush(QColor(0, 0, 0, 0)))
+        painter.setPen(QPen(border, 3))
+        painter.drawRect(rect.adjusted(1, 1, -1, -1))
 
     def _draw_classification_icon(self, painter: QPainter):
         if not self._classification_square or not self._classification_label:
